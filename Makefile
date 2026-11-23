@@ -196,6 +196,7 @@ native: clean limactl limactl-plugins lima-privileged-net lima-privileged-block-
 ################################################################################
 # These configs were once customizable but should no longer be changed.
 CONFIG_GUESTAGENT_OS_LINUX=y
+CONFIG_GUESTAGENT_OS_FREEBSD=y
 CONFIG_GUESTAGENT_OS_DARWIN=
 ifeq ($(GOOS),darwin)
 ifeq ($(GOARCH),arm64)
@@ -394,18 +395,23 @@ MKDIR_TARGETS += _output/bin
 # _output/share/lima/lima-guestagent
 LINUX_GUESTAGENT_PATH_COMMON = _output/share/lima/lima-guestagent.Linux-
 DARWIN_GUESTAGENT_PATH_COMMON = _output/share/lima/lima-guestagent.Darwin-
+FREEBSD_GUESTAGENT_PATH_COMMON = _output/share/lima/lima-guestagent.FreeBSD-
 
 # How to add architecture specific guestagent:
 # 1. Add the architecture to GUESTAGENT_ARCHS
 # 2. Add ENVS_$(*_GUESTAGENT_PATH_COMMON)<arch> to set GOOS, GOARCH, and other necessary environment variables
 LINUX_GUESTAGENT_ARCHS = aarch64 armv7l ppc64le riscv64 s390x x86_64
 DARWIN_GUESTAGENT_ARCHS = aarch64
+FREEBSD_GUESTAGENT_ARCHS = aarch64 x86_64 riscv64 armv7l
 
 ifeq ($(CONFIG_GUESTAGENT_OS_LINUX),y)
 ALL_GUESTAGENTS_NOT_COMPRESSED += $(addprefix $(LINUX_GUESTAGENT_PATH_COMMON),$(LINUX_GUESTAGENT_ARCHS))
 endif
 ifeq ($(CONFIG_GUESTAGENT_OS_DARWIN),y)
 ALL_GUESTAGENTS_NOT_COMPRESSED += $(addprefix $(DARWIN_GUESTAGENT_PATH_COMMON),$(DARWIN_GUESTAGENT_ARCHS))
+endif
+ifeq ($(CONFIG_GUESTAGENT_OS_FREEBSD),y)
+ALL_GUESTAGENTS_NOT_COMPRESSED += $(addprefix $(FREEBSD_GUESTAGENT_PATH_COMMON),$(FREEBSD_GUESTAGENT_ARCHS))
 endif
 ifeq ($(CONFIG_GUESTAGENT_COMPRESS),y)
 gz=.gz
@@ -430,6 +436,12 @@ NATIVE_GUESTAGENT_ARCH = aarch64
 NATIVE_GUESTAGENT += $(call guestagent_path,DARWIN,$(NATIVE_GUESTAGENT_ARCH))
 endif
 endif
+ifeq ($(CONFIG_GUESTAGENT_OS_FREEBSD),y)
+NATIVE_GUESTAGENT_ARCH = $(shell echo $(GOARCH) | sed -e s/arm/armv7l/ -e s/amd64/x86_64/)
+NATIVE_GUESTAGENT = $(call guestagent_path,FREEBSD,$(NATIVE_GUESTAGENT_ARCH))
+ADDITIONAL_GUESTAGENT_ARCHS = $(filter-out $(NATIVE_GUESTAGENT_ARCH),$(FREEBSD_GUESTAGENT_ARCHS))
+ADDITIONAL_GUESTAGENTS = $(call guestagent_path,FREEBSD,$(ADDITIONAL_GUESTAGENT_ARCHS))
+endif
 # No ADDITIONAL_GUESTAGENTS for Darwin, as only one architecture is supported.
 
 # config_guestagent_arch returns expanded value of CONFIG_GUESTAGENT_ARCH_<arch>
@@ -448,6 +460,10 @@ endif
 ifeq ($(CONFIG_GUESTAGENT_OS_DARWIN),y)
 GUESTAGENTS += $(call guestagent_path,DARWIN,aarch64)
 endif
+ifeq ($(CONFIG_GUESTAGENT_OS_FREEBSD),y)
+# apply CONFIG_GUESTAGENT_ARCH_*
+GUESTAGENTS += $(foreach arch,$(FREEBSD_GUESTAGENT_ARCHS),$(call guestagent_path_enabled_by_config,FREEBSD,$(arch)))
+endif
 
 .PHONY: guestagents native-guestagent additional-guestagents
 guestagents: $(GUESTAGENTS)
@@ -456,6 +472,7 @@ additional-guestagents: $(ADDITIONAL_GUESTAGENTS)
 %-guestagent:
 	@[ "$(findstring $(*),$(LINUX_GUESTAGENT_ARCHS))" == "$(*)" ] && make $(call guestagent_path,LINUX,$*)
 	@[ "$(findstring $(*),$(DARWIN_GUESTAGENT_ARCHS))" == "$(*)" ] && make $(call guestagent_path,DARWIN,$*)
+	@[ "$(findstring $(*),$(FREEBSD_GUESTAGENT_ARCHS))" == "$(*)" ] && make $(call guestagent_path,FREEBSD,$*)
 
 # environment variables for linux-guestagent. these variable are used for checking force build.
 ENVS_$(LINUX_GUESTAGENT_PATH_COMMON)aarch64 = CGO_ENABLED=0 GOOS=linux GOARCH=arm64
@@ -465,12 +482,18 @@ ENVS_$(LINUX_GUESTAGENT_PATH_COMMON)riscv64 = CGO_ENABLED=0 GOOS=linux GOARCH=ri
 ENVS_$(LINUX_GUESTAGENT_PATH_COMMON)s390x = CGO_ENABLED=0 GOOS=linux GOARCH=s390x
 ENVS_$(LINUX_GUESTAGENT_PATH_COMMON)x86_64 = CGO_ENABLED=0 GOOS=linux GOARCH=amd64
 ENVS_$(DARWIN_GUESTAGENT_PATH_COMMON)aarch64 = CGO_ENABLED=0 GOOS=darwin GOARCH=arm64
+ENVS_$(FREEBSD_GUESTAGENT_PATH_COMMON)x86_64 = CGO_ENABLED=0 GOOS=linux GOARCH=amd64
+ENVS_$(FREEBSD_GUESTAGENT_PATH_COMMON)aarch64 = CGO_ENABLED=0 GOOS=freebsd GOARCH=arm64
+ENVS_$(FREEBSD_GUESTAGENT_PATH_COMMON)armv7l = CGO_ENABLED=0 GOOS=freebsd GOARCH=arm GOARM=7
+ENVS_$(FREEBSD_GUESTAGENT_PATH_COMMON)riscv64 = CGO_ENABLED=0 GOOS=freebsd GOARCH=riscv64
 $(ALL_GUESTAGENTS_NOT_COMPRESSED): $(call dependencies_for_cmd,lima-guestagent) $$(call force_build_with_gunzip,$$@) | _output/share/lima
 	$(ENVS_$@) $(GO_BUILD) -o $@ ./cmd/lima-guestagent
 	chmod 644 $@
 $(LINUX_GUESTAGENT_PATH_COMMON)%.gz: $(LINUX_GUESTAGENT_PATH_COMMON)% $$(call force_build_with_gunzip,$$@)
 	@set -x; gzip -n $<
 $(DARWIN_GUESTAGENT_PATH_COMMON)%.gz: $(DARWIN_GUESTAGENT_PATH_COMMON)% $$(call force_build_with_gunzip,$$@)
+	@set -x; gzip -n $<
+$(FREEBSD_GUESTAGENT_PATH_COMMON)%.gz: $(FREEBSD_GUESTAGENT_PATH_COMMON)% $$(call force_build_with_gunzip,$$@)
 	@set -x; gzip -n $<
 
 MKDIR_TARGETS += _output/share/lima
