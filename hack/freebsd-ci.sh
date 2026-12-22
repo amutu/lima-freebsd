@@ -16,6 +16,15 @@ scriptdir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 repo_root=$(CDPATH= cd -- "$scriptdir/.." && pwd)
 cd "$repo_root"
 
+if command -v git >/dev/null 2>&1; then
+	git config --global --add safe.directory "$repo_root" 2>/dev/null || true
+fi
+if [ -n "${GOFLAGS:-}" ]; then
+	export GOFLAGS="${GOFLAGS} -buildvcs=false"
+else
+	export GOFLAGS="-buildvcs=false"
+fi
+
 REPORT_DIR="${REPORT_DIR:-$repo_root/ci-report}"
 mkdir -p "$REPORT_DIR/logs"
 
