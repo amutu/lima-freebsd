@@ -412,20 +412,26 @@ run_guest() {
 		fail G-09 "guest 出站 HTTPS 访问" "rc=$rc out=$(printf '%s\n' "$out" | head -n 3 | tr '\n' ';')"
 	fi
 
-	script='mkdir -p /tmp/ci-www && echo lima-ci-port-forward-ok > /tmp/ci-www/index.html && (nohup httpd -f -p 8080 -h /tmp/ci-www >/dev/null 2>&1 </dev/null &) && sleep 1 && echo started'
-	if "$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" >"$REPORT_DIR/logs/httpd-$ARCH.log" 2>&1; then
+	script='rm -rf /tmp/ci-www /tmp/ci-www.log && mkdir -p /tmp/ci-www && echo lima-ci-port-forward-ok > /tmp/ci-www/index.html && (nohup busybox httpd -f -p 8080 -h /tmp/ci-www >/tmp/ci-www.log 2>&1 </dev/null &) && i=0 && while [ "$i" -lt 15 ]; do if wget -q -O /tmp/ci-check.out --timeout=3 http://127.0.0.1:8080/ 2>/dev/null && grep -q lima-ci-port-forward-ok /tmp/ci-check.out; then echo "guest-ready=yes"; cat /tmp/ci-www.log 2>/dev/null; exit 0; fi; i=$((i + 1)); sleep 1; done; echo "guest-ready=no"; cat /tmp/ci-www.log 2>/dev/null; ps | grep "[h]ttpd"; exit 1'
+	if guest_out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" 2>&1); then
 		rc=0
 	else
 		rc=$?
 	fi
+	printf '%s\n' "$guest_out" >"$REPORT_DIR/logs/httpd-$ARCH.log"
 	ok=0
+	ferr=""
 	if [ "$rc" -eq 0 ]; then
 		i=0
 		while [ "$i" -lt 30 ]; do
-			if fetch -q -T 5 -o /tmp/ci-pf.out http://127.0.0.1:18080/ 2>/dev/null && grep -q lima-ci-port-forward-ok /tmp/ci-pf.out; then
+			if (
+				unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy
+				fetch -q -T 5 -o /tmp/ci-pf.out http://127.0.0.1:18080/
+			) 2>/tmp/ci-pf.err && grep -q lima-ci-port-forward-ok /tmp/ci-pf.out; then
 				ok=1
 				break
 			fi
+			ferr=$(cat /tmp/ci-pf.err 2>/dev/null || true)
 			i=$((i + 1))
 			sleep 2
 		done
@@ -434,7 +440,8 @@ run_guest() {
 	if [ "$ok" -eq 1 ]; then
 		pass G-10 "静态端口转发 host:18080 -> guest:8080" "GET http://127.0.0.1:18080 -> lima-ci-port-forward-ok"
 	else
-		fail G-10 "静态端口转发 host:18080 -> guest:8080" "guest-httpd-rc=$rc host-fetch-failed log=$(tail -n 3 "$REPORT_DIR/logs/httpd-$ARCH.log" 2>/dev/null | tr '\n' ';')"
+		listen=$(sockstat -4 -l 2>/dev/null | grep ':18080' | head -n 1 || true)
+		fail G-10 "静态端口转发 host:18080 -> guest:8080" "guest-rc=$rc guest=$(printf '%s' "$guest_out" | tr '\n' ';') fetch_err=$ferr listen=${listen:-none}"
 	fi
 
 	t0=$(date +%s)
