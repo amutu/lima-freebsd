@@ -62,6 +62,7 @@ jobs:
           echo "host tests exited with rc=${rc}"
           exit 0
     - name: Check host test result
+      if: always()
       run: |
         rc=$(cat ci-run-host.exit 2>/dev/null || echo 1)
         if [ "${rc}" != "0" ]; then
@@ -108,7 +109,7 @@ jobs:
         run: |
           set +e
           log="ci-run-${{ matrix.guest-arch }}.log"
-          {
+          (
             set -e
             echo "== diagnostics =="
             id
@@ -134,6 +135,7 @@ jobs:
           echo "guest tests exited with rc=${rc}"
           exit 0
     - name: Check guest test result
+      if: always()
       env:
         GUEST_ARCH: ${{ matrix.guest-arch }}
       run: |

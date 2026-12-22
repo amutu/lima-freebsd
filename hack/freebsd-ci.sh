@@ -56,6 +56,16 @@ skip() {
 	record SKIP "$1" "$2" "$3"
 }
 
+make_version() {
+	if [ -n "${GITHUB_SHA:-}" ]; then
+		printf '%s' "$GITHUB_SHA"
+	elif command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
+		git describe --match 'v[0-9]*' --dirty='.m' --always --tags 2>/dev/null || printf unknown
+	else
+		printf unknown
+	fi
+}
+
 collect_logs() {
 	[ -n "$NAME" ] || return 0
 	[ -d "$LIMA_HOME/$NAME" ] || return 0
@@ -124,9 +134,10 @@ run_host() {
 	RESULTS="$REPORT_DIR/results-host.tsv"
 	: >"$RESULTS"
 
+	MAKE_VERSION=$(make_version)
 	log="$REPORT_DIR/logs/gmake-native.log"
 	t0=$(date +%s)
-	if gmake native >"$log" 2>&1; then
+	if gmake VERSION="$MAKE_VERSION" native >"$log" 2>&1; then
 		rc=0
 	else
 		rc=$?
@@ -236,9 +247,10 @@ run_guest() {
 	NAME="ci-alpine-$ARCH"
 	MARKER="lima-ci-marker-$ARCH-$$"
 
+	MAKE_VERSION=$(make_version)
 	log="$REPORT_DIR/logs/build-$ARCH.log"
 	t0=$(date +%s)
-	if gmake limactl guestagents templates >"$log" 2>&1; then
+	if gmake VERSION="$MAKE_VERSION" limactl guestagents templates >"$log" 2>&1; then
 		rc=0
 	else
 		rc=$?
