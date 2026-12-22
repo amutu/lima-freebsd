@@ -34,19 +34,41 @@ jobs:
       with:
         release: "15.2"
         mem: 8192
-        prepare: |
-          set -eu
-          PATH=/usr/local/bin:/usr/local/sbin:$PATH
-          export PATH
-          if [ "$(id -u)" -eq 0 ]; then
-            pkg install -y bash ca_root_nss gmake git go rsync
-            pkg install -y qemu-nox11 || pkg install -y qemu
-          else
-            sudo -n pkg install -y bash ca_root_nss gmake git go rsync
-            sudo -n pkg install -y qemu-nox11 || sudo -n pkg install -y qemu
-          fi
         run: |
-          sh hack/freebsd-ci.sh host
+          set +e
+          (
+            set -e
+            echo "== diagnostics =="
+            id
+            uname -a
+            freebsd-version -ku 2>&1 || true
+            echo "HOME=$HOME GITHUB_WORKSPACE=${GITHUB_WORKSPACE:-}"
+            echo "PATH=$PATH"
+            if command -v sudo >/dev/null 2>&1; then sudo -n true 2>&1 || true; fi
+            PATH=/usr/local/bin:/usr/local/sbin:$PATH
+            export PATH
+            if [ "$(id -u)" -eq 0 ]; then
+              pkg install -y bash ca_root_nss gmake git go rsync
+              pkg install -y qemu-nox11 || pkg install -y qemu
+            else
+              sudo -n pkg install -y bash ca_root_nss gmake git go rsync
+              sudo -n pkg install -y qemu-nox11 || sudo -n pkg install -y qemu
+            fi
+            echo "== pkg install done =="
+            sh hack/freebsd-ci.sh host
+          ) >ci-run-host.log 2>&1
+          rc=$?
+          echo "${rc}" >ci-run-host.exit
+          echo "host tests exited with rc=${rc}"
+          exit 0
+    - name: Check host test result
+      run: |
+        rc=$(cat ci-run-host.exit 2>/dev/null || echo 1)
+        if [ "${rc}" != "0" ]; then
+          echo "FreeBSD host tests exited with rc=${rc}"
+          tail -n 200 ci-run-host.log || true
+          exit 1
+        fi
     - name: Append report to job summary
       if: always()
       run: |
@@ -58,7 +80,10 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
       with:
         name: freebsd-qemu-report-host
-        path: ci-report/
+        path: |
+          ci-report/
+          ci-run-host.log
+          ci-run-host.exit
         if-no-files-found: warn
 
   qemu-guest:
@@ -80,19 +105,44 @@ jobs:
       with:
         release: "15.2"
         mem: 8192
-        prepare: |
-          set -eu
-          PATH=/usr/local/bin:/usr/local/sbin:$PATH
-          export PATH
-          if [ "$(id -u)" -eq 0 ]; then
-            pkg install -y bash ca_root_nss gmake git go rsync
-            pkg install -y qemu-nox11 || pkg install -y qemu
-          else
-            sudo -n pkg install -y bash ca_root_nss gmake git go rsync
-            sudo -n pkg install -y qemu-nox11 || sudo -n pkg install -y qemu
-          fi
         run: |
-          sh hack/freebsd-ci.sh guest ${{ matrix.guest-arch }}
+          set +e
+          log="ci-run-${{ matrix.guest-arch }}.log"
+          {
+            set -e
+            echo "== diagnostics =="
+            id
+            uname -a
+            freebsd-version -ku 2>&1 || true
+            echo "HOME=$HOME GITHUB_WORKSPACE=${GITHUB_WORKSPACE:-}"
+            echo "PATH=$PATH"
+            if command -v sudo >/dev/null 2>&1; then sudo -n true 2>&1 || true; fi
+            PATH=/usr/local/bin:/usr/local/sbin:$PATH
+            export PATH
+            if [ "$(id -u)" -eq 0 ]; then
+              pkg install -y bash ca_root_nss gmake git go rsync
+              pkg install -y qemu-nox11 || pkg install -y qemu
+            else
+              sudo -n pkg install -y bash ca_root_nss gmake git go rsync
+              sudo -n pkg install -y qemu-nox11 || sudo -n pkg install -y qemu
+            fi
+            echo "== pkg install done =="
+            sh hack/freebsd-ci.sh guest ${{ matrix.guest-arch }}
+          ) >"${log}" 2>&1
+          rc=$?
+          echo "${rc}" >"ci-run-${{ matrix.guest-arch }}.exit"
+          echo "guest tests exited with rc=${rc}"
+          exit 0
+    - name: Check guest test result
+      env:
+        GUEST_ARCH: ${{ matrix.guest-arch }}
+      run: |
+        rc=$(cat "ci-run-${GUEST_ARCH}.exit" 2>/dev/null || echo 1)
+        if [ "${rc}" != "0" ]; then
+          echo "FreeBSD QEMU guest tests exited with rc=${rc}"
+          tail -n 200 "ci-run-${GUEST_ARCH}.log" || true
+          exit 1
+        fi
     - name: Append report to job summary
       if: always()
       env:
@@ -107,7 +157,10 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
       with:
         name: freebsd-qemu-report-${{ matrix.guest-arch }}
-        path: ci-report/
+        path: |
+          ci-report/
+          ci-run-${{ matrix.guest-arch }}.log
+          ci-run-${{ matrix.guest-arch }}.exit
         if-no-files-found: warn
 
   publish-report:
