@@ -55,7 +55,36 @@ jobs:
               sudo -n pkg install -y qemu-nox11 || sudo -n pkg install -y qemu
             fi
             echo "== pkg install done =="
-            sh hack/freebsd-ci.sh host
+            ws_uid=$(stat -f %u "$GITHUB_WORKSPACE")
+            ws_gid=$(stat -f %g "$GITHUB_WORKSPACE")
+            if [ "$ws_uid" -eq 0 ]; then
+              run_user=ci
+              run_home=/home/ci
+              if ! id "$run_user" >/dev/null 2>&1; then
+                pw useradd "$run_user" -m -s /bin/sh
+              fi
+              ws_uid=$(id -u "$run_user")
+              ws_gid=$(id -g "$run_user")
+              chown -R "$ws_uid:$ws_gid" "$GITHUB_WORKSPACE"
+            else
+              run_user=$(awk -F: -v u="$ws_uid" '$3==u {print $1; exit}' /etc/passwd)
+              if [ -z "$run_user" ]; then
+                run_grp=$(awk -F: -v g="$ws_gid" '$3==g {print $1; exit}' /etc/group)
+                if [ -z "$run_grp" ]; then
+                  run_grp=ci
+                  pw groupadd "$run_grp" -g "$ws_gid"
+                fi
+                run_user=ci
+                pw useradd "$run_user" -m -s /bin/sh -u "$ws_uid" -g "$run_grp"
+              fi
+              run_home=$(awk -F: -v u="$run_user" '$1==u {print $6; exit}' /etc/passwd)
+              mkdir -p "$run_home"
+              chown "$ws_uid:$ws_gid" "$run_home"
+            fi
+            mkdir -p /tmp/lima-ci-home
+            chown "$ws_uid:$ws_gid" /tmp/lima-ci-home
+            echo "run_user=$run_user uid=$ws_uid home=$run_home"
+            su -m "$run_user" -c "HOME='$run_home'; export HOME; cd '$GITHUB_WORKSPACE' && sh hack/freebsd-ci.sh host"
           ) >ci-run-host.log 2>&1
           rc=$?
           echo "${rc}" >ci-run-host.exit
@@ -128,7 +157,36 @@ jobs:
               sudo -n pkg install -y qemu-nox11 || sudo -n pkg install -y qemu
             fi
             echo "== pkg install done =="
-            sh hack/freebsd-ci.sh guest ${{ matrix.guest-arch }}
+            ws_uid=$(stat -f %u "$GITHUB_WORKSPACE")
+            ws_gid=$(stat -f %g "$GITHUB_WORKSPACE")
+            if [ "$ws_uid" -eq 0 ]; then
+              run_user=ci
+              run_home=/home/ci
+              if ! id "$run_user" >/dev/null 2>&1; then
+                pw useradd "$run_user" -m -s /bin/sh
+              fi
+              ws_uid=$(id -u "$run_user")
+              ws_gid=$(id -g "$run_user")
+              chown -R "$ws_uid:$ws_gid" "$GITHUB_WORKSPACE"
+            else
+              run_user=$(awk -F: -v u="$ws_uid" '$3==u {print $1; exit}' /etc/passwd)
+              if [ -z "$run_user" ]; then
+                run_grp=$(awk -F: -v g="$ws_gid" '$3==g {print $1; exit}' /etc/group)
+                if [ -z "$run_grp" ]; then
+                  run_grp=ci
+                  pw groupadd "$run_grp" -g "$ws_gid"
+                fi
+                run_user=ci
+                pw useradd "$run_user" -m -s /bin/sh -u "$ws_uid" -g "$run_grp"
+              fi
+              run_home=$(awk -F: -v u="$run_user" '$1==u {print $6; exit}' /etc/passwd)
+              mkdir -p "$run_home"
+              chown "$ws_uid:$ws_gid" "$run_home"
+            fi
+            mkdir -p /tmp/lima-ci-home
+            chown "$ws_uid:$ws_gid" /tmp/lima-ci-home
+            echo "run_user=$run_user uid=$ws_uid home=$run_home"
+            su -m "$run_user" -c "HOME='$run_home'; export HOME; cd '$GITHUB_WORKSPACE' && sh hack/freebsd-ci.sh guest ${{ matrix.guest-arch }}"
           ) >"${log}" 2>&1
           rc=$?
           echo "${rc}" >"ci-run-${{ matrix.guest-arch }}.exit"

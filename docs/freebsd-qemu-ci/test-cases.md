@@ -8,7 +8,8 @@ QEMU guest 功能。
 ## 范围与前提
 
 - Host：FreeBSD 15.2 amd64（由 `vmactions/freebsd-vm` 提供），每次运行使用全新
-  `$HOME/.lima`。
+  `$HOME/.lima`；`limactl` 必须以非 root 用户运行，CI 使用与 workspace 相同的 UID
+  创建/复用非 root 用户来执行测试。
 - 驱动：仅测试 `vmType: qemu`；按要求不测试 `bhyve` 驱动。
 - Guest：`template:alpine-3.24`（Alpine Linux 3.24 cloud image），分别测试 `x86_64`
   和 `aarch64` 两种架构。FreeBSD guest 首次启动在 TCG 下实测约 1 小时 44 分钟，不适合
