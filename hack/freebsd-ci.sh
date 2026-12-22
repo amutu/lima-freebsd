@@ -136,6 +136,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
+shell_cmd() {
+	"$LIMACTL" --log-level=error shell --workdir=/ "$NAME" -- "$@"
+}
+
 run_host() {
 	SUITE=host
 	SUITE_TITLE="FreeBSD host（构建与单元测试）"
@@ -321,7 +325,7 @@ run_guest() {
 		fail G-02 "实例状态、vmType=qemu 与 TCG 回退警告" "status=$status vmType=$vmtype arch=$arch_got os=$os_got warn=${warn:-missing}"
 	fi
 
-	if out=$("$LIMACTL" shell --workdir=/ "$NAME" -- uname -srm 2>&1); then
+	if out=$(shell_cmd uname -srm 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -332,7 +336,7 @@ run_guest() {
 		fail G-03 "guest 内核与架构 (uname -srm)" "rc=$rc out=$out"
 	fi
 
-	if out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c '. /etc/os-release; echo "$ID $VERSION_ID"' 2>&1); then
+	if out=$(shell_cmd sh -c '. /etc/os-release; echo "$ID $VERSION_ID"' 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -344,7 +348,7 @@ run_guest() {
 	fi
 
 	script='cmd=$(command -v lima-guestagent 2>/dev/null || echo /usr/local/bin/lima-guestagent); if [ ! -x "$cmd" ]; then echo missing; exit 1; fi; m=$(od -An -tx1 -j18 -N2 "$cmd" | tr -d " \n"); if cat /proc/[0-9]*/comm 2>/dev/null | grep -qx lima-guestagent; then proc=yes; else proc=no; fi; echo "path=$cmd machine=$m proc=$proc"'
-	if out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" 2>&1); then
+	if out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -375,7 +379,7 @@ run_guest() {
 	fi
 
 	script='line=$(grep " 9p " /proc/mounts | head -n 1); mp=$(printf "%s\n" "$line" | cut -d" " -f2); opt=$(printf "%s\n" "$line" | cut -d" " -f4); case ",$opt," in *,ro,*) ro=yes ;; *) ro=no ;; esac; marker=$(cat "$mp/lima-ci-marker" 2>/dev/null); echo "mp=$mp ro=$ro marker=$marker"'
-	if out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" 2>&1); then
+	if out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -387,7 +391,7 @@ run_guest() {
 	fi
 
 	script='ip -4 addr show dev eth0 2>/dev/null | grep "inet " | head -n 1; getent hosts dl-cdn.alpinelinux.org | head -n 1'
-	if out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" 2>&1); then
+	if out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -400,7 +404,7 @@ run_guest() {
 	fi
 
 	script='unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy; wget -S -q -O /dev/null --timeout=15 https://example.com 2>&1'
-	if out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" 2>&1); then
+	if out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -412,8 +416,8 @@ run_guest() {
 		fail G-09 "guest 出站 HTTPS 访问" "rc=$rc out=$(printf '%s\n' "$out" | head -n 3 | tr '\n' ';')"
 	fi
 
-	script='rm -rf /tmp/ci-www /tmp/ci-www.log && mkdir -p /tmp/ci-www && echo lima-ci-port-forward-ok > /tmp/ci-www/index.html && (nohup busybox httpd -f -p 8080 -h /tmp/ci-www >/tmp/ci-www.log 2>&1 </dev/null &) && i=0 && while [ "$i" -lt 15 ]; do if wget -q -O /tmp/ci-check.out --timeout=3 http://127.0.0.1:8080/ 2>/dev/null && grep -q lima-ci-port-forward-ok /tmp/ci-check.out; then echo "guest-ready=yes"; cat /tmp/ci-www.log 2>/dev/null; exit 0; fi; i=$((i + 1)); sleep 1; done; echo "guest-ready=no"; cat /tmp/ci-www.log 2>/dev/null; ps | grep "[h]ttpd"; exit 1'
-	if guest_out=$("$LIMACTL" shell --workdir=/ "$NAME" -- sh -c "$script" 2>&1); then
+	script='rm -rf /tmp/ci-www /tmp/ci-www.log && mkdir -p /tmp/ci-www && echo lima-ci-port-forward-ok > /tmp/ci-www/index.html && command -v python3 >/dev/null 2>&1 || { echo python3-missing; exit 1; }; (nohup python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/ci-www >/tmp/ci-www.log 2>&1 </dev/null &) && i=0 && while [ "$i" -lt 15 ]; do if wget -q -O /tmp/ci-check.out --timeout=3 http://127.0.0.1:8080/ 2>/dev/null && grep -q lima-ci-port-forward-ok /tmp/ci-check.out; then echo "guest-ready=yes"; cat /tmp/ci-www.log 2>/dev/null; exit 0; fi; i=$((i + 1)); sleep 1; done; echo "guest-ready=no"; cat /tmp/ci-www.log 2>/dev/null; ps | grep "[p]ython3"; exit 1'
+	if guest_out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
 	else
 		rc=$?
@@ -436,7 +440,7 @@ run_guest() {
 			sleep 2
 		done
 	fi
-	"$LIMACTL" shell --workdir=/ "$NAME" -- sh -c 'pkill httpd >/dev/null 2>&1 || true' >/dev/null 2>&1 || true
+	shell_cmd sh -c 'pkill -f http.server >/dev/null 2>&1 || true' >/dev/null 2>&1 || true
 	if [ "$ok" -eq 1 ]; then
 		pass G-10 "静态端口转发 host:18080 -> guest:8080" "GET http://127.0.0.1:18080 -> lima-ci-port-forward-ok"
 	else
@@ -461,7 +465,7 @@ run_guest() {
 	fi
 	t1=$(date +%s)
 	restart_secs=$((t1 - t0))
-	if "$LIMACTL" shell --workdir=/ "$NAME" -- true >/dev/null 2>&1; then
+	if shell_cmd true >/dev/null 2>&1; then
 		rc3=0
 	else
 		rc3=$?

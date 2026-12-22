@@ -52,7 +52,7 @@ CI host 的登录用户。
 | G-07 | guest `/proc/mounts` 的 9p 挂载；host 在 `/tmp/lima-ci-home/lima-ci-marker` 写入标记文件，并用 `--mount-only /tmp/lima-ci-home` 只读挂载 | 存在 9p 挂载且选项包含 `ro`；guest 读取到标记文件内容一致 |
 | G-08 | guest `eth0` 地址；`getent hosts dl-cdn.alpinelinux.org` | `eth0` 有 `192.168.5.0/24` 网段地址；DNS 解析成功返回地址 |
 | G-09 | guest 内 `wget -S -q -O /dev/null --timeout=15 https://example.com` | 退出码 0，返回 `HTTP/` 响应行 |
-| G-10 | 静态端口转发 `host 18080 -> guest 8080`：guest 启动 `httpd`，host 用 `fetch` 访问 `http://127.0.0.1:18080/` | 返回 guest 写入的 `lima-ci-port-forward-ok` |
+| G-10 | 静态端口转发 `host 18080 -> guest 8080`：guest 启动 `python3 -m http.server`，host 用 `fetch` 访问 `http://127.0.0.1:18080/` | 返回 guest 写入的 `lima-ci-port-forward-ok` |
 | G-11 | `limactl stop` 后 `limactl start --tty=false --timeout=20m`，再 `limactl shell ... true` | 停止后状态 Stopped；重启后 Running 且 shell 可用；记录停止与重启耗时 |
 | G-12 | 重启前后 `ssh.known_hosts` 的 key 类型与公钥 | 保持不变 |
 | G-13 | `limactl delete --force` | 退出码 0；实例目录移除；host 上无残留 `qemu-system` 进程 |
