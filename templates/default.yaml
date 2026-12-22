@@ -166,6 +166,7 @@ ssh:
   # The ssh agent socket can be mounted in a container at the path `/run/host-services/ssh-auth.sock`.
   # Set the environment variable `SSH_AUTH_SOCK` value to the path above.
   # The socket is accessible by the non-root user inside the Lima instance.
+  # `/run/host-services/ssh-auth.sock` is only set up on Linux guests.
   # 🟢 Builtin default: false
   forwardAgent: null
   # Forward X11 into the instance
@@ -501,6 +502,8 @@ video:
   # Choosing "default" will pick the first available of: gtk, sdl, cocoa.
   # As of QEMU v6.2, enabling anything but none or vnc is known to have negative impact
   # on performance on macOS hosts: https://gitlab.com/qemu-project/qemu/-/issues/334
+  # For vmType: vz, the values are "vz" or "default" (window), "headless" (display device
+  # without a window), and "none" (no display device).
   # 🟢 Builtin default: "none"
   display: null
   # VNC (Virtual Network Computing) is a platform-independent graphical
@@ -753,9 +756,11 @@ tpm: null
 #   combined. If override.yaml defines a list of `dns` entries, then the
 #   settings in default.yaml and lima.yaml are ignored.
 #
-# - `mounts` will update the `writable` setting when 2 entries have the
-#   same `location` value. For this reason they are processed in the opposite
-#   order: starting with default, followed by lima, and then override.
+# - `mounts` are merged when 2 entries have the same `mountPoint` (which
+#   defaults to `location`). Each setting that the higher priority entry
+#   defines, including `location`, replaces the one from the lower priority
+#   entry. For this reason they are processed in the opposite order:
+#   starting with default, followed by lima, and then override.
 #
 # -`networks` will replace lower priority entries with the same `interface`
 #   name with higher priority definitions. This does not apply if the

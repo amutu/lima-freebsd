@@ -17,6 +17,12 @@ on:
 env:
   LIMACTL_CREATE_ARGS: ""
   GOTOOLCHAIN: local
+  # Homebrew no longer publishes bottles for Intel macOS (https://github.com/lima-vm/lima/issues/5999).
+  # The Intel macOS jobs pin homebrew/core to the last commit that still has the bottles of qemu (11.1.0).
+  BREW_CORE_COMMIT: 4851c1f19466880a685aafb3241e4b20328a0c72  # 2026-08-27
+  # Homebrew itself is pinned too, as a newer version may stop accepting the old formulae.
+  # 7.0.19 is the version shipped in the macos-15 runner image 20261207, which is known to work with BREW_CORE_COMMIT.
+  BREW_VERSION: 7.0.19
 
 permissions:
   contents: read
@@ -30,7 +36,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -63,7 +69,7 @@ jobs:
     - name: Check protobuf files
       run: make protolint
     - name: Run zizmor
-      uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd  # v0.8.1
+      uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1  # v0.9.2
       with:
         # No need to hide the result in https://github.com/lima-vm/lima/security (private),
         # as anybody can already run zizmor locally to find vulnerabilities.
@@ -88,7 +94,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -128,7 +134,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: ${{ matrix.go-version }}
         cache: false
@@ -159,7 +165,7 @@ jobs:
         # Submodules are required by the BATS port-forwarding test
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -199,7 +205,7 @@ jobs:
         # Submodules are required by the BATS port-forwarding test
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -221,12 +227,12 @@ jobs:
         $env:LIMACTL_CREATE_ARGS = '--vm-type=qemu'
         bash.exe -c "./hack/bats/lib/bats-core/bin/bats --timing ./hack/bats/tests/port-forwarding.bats"
 
-  windows-plain-smoke:
+  windows-native-smoke:
     # Smoke test of Lima's drivers on a host with only what a default
     # Windows 10/11 install ships (native OpenSSH, wsl.exe, tar). If a step
     # ever needs MSYS2 or Git for Windows back to pass, Lima has gained a new
     # external-binary dependency, and that needs review first.
-    name: "Windows smoke tests (plain, ${{ matrix.name }})"
+    name: "Windows native smoke tests (${{ matrix.name }})"
     runs-on: windows-2025
     timeout-minutes: 30
     strategy:
@@ -257,7 +263,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -276,8 +282,8 @@ jobs:
       run: |
         $qemu = Get-Command qemu-system-x86_64 -ErrorAction SilentlyContinue
         if ($qemu) { throw "QEMU is on PATH: $($qemu.Source)" }
-    - uses: $/.github/actions/windows_plain_build
-    - uses: $/.github/actions/windows_plain_smoke_test
+    - uses: $/.github/actions/windows_native_build
+    - uses: $/.github/actions/windows_native_smoke_test
       with:
         template: ${{ matrix.template }}
         vm-type: ${{ matrix.vm-type }}
@@ -293,7 +299,7 @@ jobs:
         # Submodules are required by the BATS port-forwarding test
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -308,11 +314,18 @@ jobs:
         ./hack/inject-cmdline-to-template.sh _output/share/lima/templates/_images/ubuntu.yaml no_timer_check
     - name: Install
       run: sudo make install
+    - name: Make /usr/local/libexec writable for Homebrew
+      # `sudo make install` creates /usr/local/libexec owned by root, and Homebrew refuses to install
+      # anything when it is not writable by the user. Only the directory itself is chowned, the files
+      # of Lima under it remain owned by root.
+      run: sudo chown "$(id -un):admin" /usr/local/libexec
     - name: Validate jsonschema
       run: make schema-limayaml.json
     - name: Validate templates
       # Can't validate base templates in `_default` because they have no images
       run: find -L templates -name '*.yaml' ! -path '*/_default/*' | xargs limactl validate
+    - name: Pin Homebrew and homebrew/core
+      run: ./hack/brew-pin.sh "${BREW_VERSION}" "${BREW_CORE_COMMIT}"
     - name: Install test dependencies
       # QEMU:      required by Lima itself
       # bash:      required by test-templates.sh and BATS (OS version of bash is too old)
@@ -372,7 +385,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -421,7 +434,7 @@ jobs:
         fetch-depth: 0
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -459,8 +472,6 @@ jobs:
     - name: "Run BATS freebsd tests"
       run: |
         set -eux -o pipefail
-        # xorriso is required for creating Joliet filesystem
-        sudo apt-get install -y xorriso
         ./hack/bats/lib/bats-core/bin/bats --timing ./hack/bats/extras/freebsd.bats
 
   colima:
@@ -477,7 +488,7 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha }}
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -525,7 +536,7 @@ jobs:
         fetch-depth: 0
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -547,12 +558,21 @@ jobs:
         ./hack/inject-cmdline-to-template.sh _output/share/lima/templates/_images/ubuntu.yaml systemd.default_device_timeout_sec=600 aarch64
     - name: Install
       run: sudo make install
+    - name: Make /usr/local/libexec writable for Homebrew
+      # `sudo make install` creates /usr/local/libexec owned by root, and Homebrew refuses to install
+      # anything when it is not writable by the user. Only the directory itself is chowned, the files
+      # of Lima under it remain owned by root.
+      if: runner.os == 'macOS'
+      run: sudo chown "$(id -un):admin" /usr/local/libexec
     - name: "Adjust LIMACTL_CREATE_ARGS"
       run: echo "LIMACTL_CREATE_ARGS=${LIMACTL_CREATE_ARGS} --vm-type=qemu --network=lima:shared" >>$GITHUB_ENV
     - name: Cache image used by default .yaml
       uses: $/.github/actions/setup_cache_for_template
       with:
         template: templates/default.yaml
+    - name: Pin Homebrew and homebrew/core
+      if: runner.os == 'macOS'
+      run: ./hack/brew-pin.sh "${BREW_VERSION}" "${BREW_CORE_COMMIT}"
     - name: Install test dependencies (macOS)
       if: runner.os == 'macOS'
       run: brew install qemu bash coreutils w3m
@@ -614,7 +634,7 @@ jobs:
         fetch-depth: 0
         filter: tree:0
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -622,6 +642,8 @@ jobs:
       uses: $/.github/actions/setup_cache_for_template
       with:
         template: https://raw.githubusercontent.com/lima-vm/lima/${{ matrix.oldver }}/examples/ubuntu-lts.yaml
+    - name: Pin Homebrew and homebrew/core
+      run: ./hack/brew-pin.sh "${BREW_VERSION}" "${BREW_CORE_COMMIT}"
     - name: Install test dependencies
       run: |
         brew install bash coreutils
@@ -653,7 +675,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -672,6 +694,8 @@ jobs:
       uses: $/.github/actions/setup_cache_for_template
       with:
         template: ${{ runner.temp }}/default.yaml
+    - name: Pin Homebrew and homebrew/core
+      run: ./hack/brew-pin.sh "${BREW_VERSION}" "${BREW_CORE_COMMIT}"
     - name: Install test dependencies
       run: brew install qemu bash coreutils
     - name: Test
@@ -702,7 +726,7 @@ jobs:
         # Submodules are required by the BATS port-forwarding test
         submodules: true
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -718,6 +742,8 @@ jobs:
       uses: $/.github/actions/setup_cache_for_template
       with:
         template: templates/${{ matrix.template }}
+    - name: Pin Homebrew and homebrew/core
+      run: ./hack/brew-pin.sh "${BREW_VERSION}" "${BREW_CORE_COMMIT}"
     - name: Install test dependencies
       run: brew install bash coreutils w3m socat
     - name: Uninstall qemu
@@ -757,7 +783,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -789,7 +815,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false
@@ -804,7 +830,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
       with:
         go-version: stable
         cache: false

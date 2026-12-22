@@ -168,7 +168,25 @@ func sendHmpCommand(cfg Config, cmd, tag string) (string, error) {
 	rawClient := raw.NewMonitor(qmpClient)
 	logrus.Infof("Sending HMP %s command", cmd)
 	hmc := fmt.Sprintf("%s %s", cmd, tag)
-	return rawClient.HumanMonitorCommand(hmc, nil)
+	out, err := rawClient.HumanMonitorCommand(hmc, nil)
+	if err != nil {
+		return out, err
+	}
+	// HMP commands such as savevm report a failure as an "Error: " line in
+	// their output, while the QMP command that carries them still succeeds.
+	if msg := hmpErrorMessage(out); msg != "" {
+		return "", fmt.Errorf("HMP %s command failed: %s", cmd, msg)
+	}
+	return out, nil
+}
+
+func hmpErrorMessage(out string) string {
+	for line := range strings.Lines(out) {
+		if msg, ok := strings.CutPrefix(line, "Error: "); ok {
+			return strings.TrimSpace(msg)
+		}
+	}
+	return ""
 }
 
 func execImgCommand(ctx context.Context, cfg Config, args ...string) (string, error) {
@@ -359,61 +377,40 @@ type features struct {
 	CPUHelp []byte
 }
 
+func inspectHelp(ctx context.Context, exe string, args ...string) ([]byte, error) {
+	var stdout, stderr bytes.Buffer
+	cmd := exec.CommandContext(ctx, exe, args...)
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("failed to run %v: stdout=%#q, stderr=%#q: %w", cmd.Args, stdout.String(), stderr.String(), err)
+	}
+	// on older versions qemu will write "help" output to stderr
+	if stdout.Len() > 0 {
+		return stdout.Bytes(), nil
+	}
+	return stderr.Bytes(), nil
+}
+
 func inspectFeatures(ctx context.Context, exe, machine string) (*features, error) {
 	var (
-		f      features
-		stdout bytes.Buffer
-		stderr bytes.Buffer
+		f   features
+		err error
 	)
-	cmd := exec.CommandContext(ctx, exe, "-M", "none", "-accel", "help")
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("failed to run %v: stdout=%#q, stderr=%#q", cmd.Args, stdout.String(), stderr.String())
+	f.AccelHelp, err = inspectHelp(ctx, exe, "-M", "none", "-accel", "help")
+	if err != nil {
+		return nil, err
 	}
-	f.AccelHelp = stdout.Bytes()
-	// on older versions qemu will write "help" output to stderr
-	if len(f.AccelHelp) == 0 {
-		f.AccelHelp = stderr.Bytes()
+	if f.NetdevHelp, err = inspectHelp(ctx, exe, "-M", "none", "-netdev", "help"); err != nil {
+		logrus.Warn(err)
 	}
-
-	cmd = exec.CommandContext(ctx, exe, "-M", "none", "-netdev", "help")
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		logrus.Warnf("failed to run %v: stdout=%#q, stderr=%#q", cmd.Args, stdout.String(), stderr.String())
-	} else {
-		f.NetdevHelp = stdout.Bytes()
-		if len(f.NetdevHelp) == 0 {
-			f.NetdevHelp = stderr.Bytes()
-		}
+	if f.MachineHelp, err = inspectHelp(ctx, exe, "-machine", "help"); err != nil {
+		logrus.Warn(err)
 	}
-
-	cmd = exec.CommandContext(ctx, exe, "-machine", "help")
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		logrus.Warnf("failed to run %v: stdout=%#q, stderr=%#q", cmd.Args, stdout.String(), stderr.String())
-	} else {
-		f.MachineHelp = stdout.Bytes()
-		if len(f.MachineHelp) == 0 {
-			f.MachineHelp = stderr.Bytes()
-		}
-	}
-
 	// Avoid error: "No machine specified, and there is no default"
-	cmd = exec.CommandContext(ctx, exe, "-cpu", "help", "-machine", machine)
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		logrus.Warnf("failed to run %v: stdout=%#q, stderr=%#q", cmd.Args, stdout.String(), stderr.String())
-	} else {
-		f.CPUHelp = stdout.Bytes()
-		if len(f.CPUHelp) == 0 {
-			f.CPUHelp = stderr.Bytes()
-		}
+	if f.CPUHelp, err = inspectHelp(ctx, exe, "-cpu", "help", "-machine", machine); err != nil {
+		logrus.Warn(err)
 	}
-
 	return &f, nil
 }
 
@@ -526,7 +523,7 @@ func resolveCPUType(y *limatype.LimaYAML, qemuVersion *semver.Version) string {
 		logrus.WithError(err).Warnf("Couldn't convert %#q", y.VMOpts[limatype.QEMU])
 	}
 	for k, v := range qemuOpts.CPUType {
-		if !slices.Contains(limatype.ArchTypes, *y.Arch) {
+		if !slices.Contains(limatype.ArchTypes, k) {
 			logrus.Warnf("field `vmOpts.qemu.cpuType` uses unsupported arch %#q", k)
 			continue
 		}
@@ -917,11 +914,7 @@ func Cmdline(ctx context.Context, cfg Config) (exe string, args []string, err er
 					}
 					if strings.Contains(string(features.NetdevHelp), "stream") {
 						netdev := fmt.Sprintf("stream,id=net%d,server=off,addr.type=unix,addr.path=%s", i+1, sock)
-						if !version.LessThan(*semver.New("9.2.0")) {
-							netdev += ",reconnect-ms=500"
-						} else if !version.LessThan(*semver.New("8.0.0")) {
-							netdev += ",reconnect=1"
-						}
+						netdev += streamReconnectOpt(version)
 						args = append(args, "-netdev", netdev)
 					} else {
 						args = append(args, "-netdev", fmt.Sprintf("socket,id=net%d,fd={{ fd_connect %q }}", i+1, sock))
@@ -969,7 +962,7 @@ func Cmdline(ctx context.Context, cfg Config) (exe string, args []string, err er
 			switch audioInterface {
 			case "virtio":
 				minVirtioVersion := semver.New("8.2.0")
-				if version.LessThan(*minVirtioVersion) {
+				if version == nil || version.LessThan(*minVirtioVersion) {
 					logrus.Warnf("virtio-sound requires QEMU 8.2.0 or newer. Falling back to intel-hda.")
 					// We append the HDA hardware directly here instead of mutating the variable
 					args = append(args, "-device", "ich9-intel-hda", "-device", "hda-output,audiodev=snd0")
@@ -1475,6 +1468,20 @@ var hasSMEDarwin = sync.OnceValue(func() bool {
 	return s == "1"
 })
 
+// streamReconnectOpt returns the reconnect option for a "stream" netdev,
+// or an empty string when the QEMU version is unknown or too old.
+func streamReconnectOpt(qemuVersion *semver.Version) string {
+	switch {
+	case qemuVersion == nil:
+		return ""
+	case !qemuVersion.LessThan(*semver.New("9.2.0")):
+		return ",reconnect-ms=500"
+	case !qemuVersion.LessThan(*semver.New("8.0.0")):
+		return ",reconnect=1"
+	}
+	return ""
+}
+
 func hasHostCPU(qemuVersion *semver.Version) bool {
 	switch runtime.GOOS {
 	case "darwin":
@@ -1498,7 +1505,7 @@ func hasHostCPU(qemuVersion *semver.Version) bool {
 		return true
 	case "windows":
 		// Should have been 11.1.0, but it contained a regression when running in nested virt
-		if qemuVersion.LessThan(*semver.New("11.1.1")) {
+		if qemuVersion == nil || qemuVersion.LessThan(*semver.New("11.1.1")) {
 			return false
 		}
 		return true

@@ -34,6 +34,7 @@ import (
 	"github.com/lima-vm/lima/v2/pkg/driver/external/server"
 	"github.com/lima-vm/lima/v2/pkg/driverutil"
 	"github.com/lima-vm/lima/v2/pkg/freeport"
+	"github.com/lima-vm/lima/v2/pkg/fsutil"
 	guestagentapi "github.com/lima-vm/lima/v2/pkg/guestagent/api"
 	guestagentclient "github.com/lima-vm/lima/v2/pkg/guestagent/api/client"
 	hostagentapi "github.com/lima-vm/lima/v2/pkg/hostagent/api"
@@ -61,6 +62,7 @@ type HostAgent struct {
 	instName          string
 	instSSHAddress    string
 	sshExe            sshutil.SSHExe
+	sshOpts           []string
 	sshConfig         *ssh.SSHConfig
 	portForwarder     *portForwarder // legacy SSH port forwarder
 	grpcPortForwarder *portfwd.Forwarder
@@ -74,9 +76,7 @@ type HostAgent struct {
 	eventEnc   *json.Encoder
 	eventEncMu sync.Mutex
 
-	vSockPort  int
-	virtioPort string
-	iid        string // instance ID, changes on every boot
+	iid string // instance ID, changes on every boot
 
 	sshHostKeyPinned         bool // set by pinSSHHostKey
 	sshHostKeyMismatchWarned bool // set by pinSSHHostKey
@@ -268,12 +268,11 @@ func New(ctx context.Context, instName string, stdout io.Writer, signalCh chan o
 		instName:          instName,
 		instSSHAddress:    inst.SSHAddress,
 		sshExe:            sshExe,
+		sshOpts:           sshOpts,
 		sshConfig:         sshConfig,
 		driver:            limaDriver,
 		signalCh:          signalCh,
 		eventEnc:          json.NewEncoder(stdout),
-		vSockPort:         vSockPort,
-		virtioPort:        virtioPort,
 		iid:               iid,
 		guestAgentAliveCh: make(chan struct{}),
 		showProgress:      o.showProgress,
@@ -281,7 +280,7 @@ func New(ctx context.Context, instName string, stdout io.Writer, signalCh chan o
 	a.grpcPortForwarder = portfwd.NewPortForwarder(rules, ignoreTCP, ignoreUDP, func(ev *events.PortForwardEvent) {
 		a.emitPortForwardEvent(context.Background(), ev)
 	})
-	a.portForwarder = newPortForwarder(sshConfig, a.sshAddressPort, rules, ignoreTCP, inst.VMType, func(ev *events.PortForwardEvent) {
+	a.portForwarder = newPortForwarder(sshConfig, a.sshAddressPort, rules, ignoreTCP, func(ev *events.PortForwardEvent) {
 		a.emitPortForwardEvent(context.Background(), ev)
 	})
 
@@ -325,7 +324,18 @@ func writeSSHConfigFile(sshPath, instName, instDir, instSSHAddress string, sshLo
 		return err
 	}
 	fileName := filepath.Join(instDir, filenames.SSHConfig)
-	return os.WriteFile(fileName, b.Bytes(), 0o600)
+	return fsutil.WriteFileAtomic(fileName, b.Bytes())
+}
+
+// updateSSHAddress sets the SSH address that a driver with DynamicSSHAddress only knows after
+// the VM has started, and rewrites the ssh.known_hosts and ssh.config files that New wrote
+// with the address known before.
+func (a *HostAgent) updateSSHAddress(sshAddress string) error {
+	a.instSSHAddress = sshAddress
+	if err := sshutil.WriteKnownHostsFile(a.instDir, a.instName, a.instSSHAddress, a.sshLocalPort); err != nil {
+		return err
+	}
+	return writeSSHConfigFile("ssh", a.instName, a.instDir, a.instSSHAddress, a.sshLocalPort, a.sshOpts)
 }
 
 func determineSSHLocalPort(confLocalPort int, instName, limaVersion string) (int, error) {
@@ -485,8 +495,7 @@ func (a *HostAgent) Run(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		a.instSSHAddress = sshAddr
-		if err := sshutil.WriteKnownHostsFile(a.instDir, a.instName, a.instSSHAddress, a.sshLocalPort); err != nil {
+		if err := a.updateSSHAddress(sshAddr); err != nil {
 			return err
 		}
 	}
@@ -694,9 +703,14 @@ func (a *HostAgent) startHostAgentRoutines(ctx context.Context) error {
 	}
 
 	if *a.instConfig.SSH.ForwardAgent {
-		if *a.instConfig.Plain {
+		switch {
+		case *a.instConfig.Plain:
 			logrus.Warn("Running in plain mode. Ignoring ssh.forwardAgent")
-		} else {
+		case *a.instConfig.OS != limatype.LINUX:
+			// Only the Linux boot scripts create /run/host-services.
+			// The agent itself is still forwarded by ssh.
+			logrus.Warn("ssh.forwardAgent: /run/host-services/ssh-auth.sock is only set up on Linux guests")
+		default:
 			faScript := `#!/bin/bash
 set -eux -o pipefail
 ln -sf "${SSH_AUTH_SOCK}" /run/host-services/ssh-auth.sock`
@@ -903,6 +917,8 @@ func (a *HostAgent) watchGuestAgentEvents(ctx context.Context) {
 		return err
 	})
 
+	// Retry soon at first, since the guest agent is restarted during boot when it was updated.
+	retryDelay := 100 * time.Millisecond
 	for {
 		client := a.getClient()
 		if client == nil || !isGuestAgentSocketAccessible(ctx, client) {
@@ -925,8 +941,9 @@ func (a *HostAgent) watchGuestAgentEvents(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(10 * time.Second):
+		case <-time.After(retryDelay):
 		}
+		retryDelay = min(retryDelay*2, 10*time.Second)
 	}
 }
 
@@ -937,7 +954,7 @@ func (a *HostAgent) addStaticPortForwardsFromList(ctx context.Context, staticPor
 			guest := &guestagentapi.IPPort{
 				Ip:       rule.GuestIP.String(),
 				Port:     int32(rule.GuestPort),
-				Protocol: rule.Proto,
+				Protocol: string(rule.Proto),
 			}
 			local, remote := a.portForwarder.forwardingAddresses(guest)
 			if local != "" {

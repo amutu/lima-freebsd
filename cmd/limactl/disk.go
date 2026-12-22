@@ -15,11 +15,11 @@ import (
 	contfs "github.com/containerd/continuity/fs"
 	"github.com/docker/go-units"
 	"github.com/lima-vm/go-qcow2reader"
+	"github.com/lima-vm/go-qcow2reader/image"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
 	"github.com/lima-vm/lima/v2/pkg/fsutil"
-	"github.com/lima-vm/lima/v2/pkg/imgutil/nativeimgutil"
 	"github.com/lima-vm/lima/v2/pkg/imgutil/proxyimgutil"
 	"github.com/lima-vm/lima/v2/pkg/limatype"
 	"github.com/lima-vm/lima/v2/pkg/limatype/filenames"
@@ -89,12 +89,16 @@ func diskCreateAction(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	if diskSize <= 0 {
+		return fmt.Errorf("invalid disk size %#q: must be greater than 0", size)
+	}
 
 	switch format {
 	case "qcow2", "raw":
 	default:
 		return fmt.Errorf("disk format %#q not supported, use `qcow2` or `raw` instead", format)
 	}
+	diskFormat := image.Type(format)
 
 	// only exactly one arg is allowed
 	name := args[0]
@@ -120,12 +124,7 @@ func diskCreateAction(cmd *cobra.Command, args []string) error {
 	// qemu may not be available, use it only if needed.
 	dataDisk := filepath.Join(diskDir, filenames.DataDisk)
 	diskUtil := proxyimgutil.NewDiskUtil(ctx)
-	if format == "raw" {
-		// qemu-img always creates qcow2; raw disks are created natively as a
-		// sparse file so that drivers reading raw images (bhyve) can use them.
-		diskUtil = &nativeimgutil.NativeImageUtil{}
-	}
-	err = diskUtil.CreateDisk(ctx, dataDisk, diskSize)
+	err = diskUtil.CreateDisk(ctx, dataDisk, diskSize, diskFormat)
 	if err != nil {
 		return fmt.Errorf("failed to create %s disk in %#q: %w", format, diskDir, removeFailedDiskDir(diskDir, err))
 	}
@@ -268,19 +267,39 @@ func diskDeleteAction(cmd *cobra.Command, args []string) error {
 		instances = append(instances, inst)
 	}
 
+	var errs []error
 	for _, diskName := range args {
 		disk, err := store.InspectDisk(diskName, nil)
 		if err != nil {
-			if errors.Is(err, fs.ErrNotExist) {
-				logrus.Warnf("Ignoring non-existent disk %#q", diskName)
+			if !force {
+				if errors.Is(err, fs.ErrNotExist) {
+					logrus.Warnf("Ignoring non-existent disk %#q", diskName)
+					continue
+				}
+				errs = append(errs, err)
 				continue
 			}
-			return err
+			diskDir, dirErr := store.DiskDir(diskName)
+			if dirErr != nil {
+				errs = append(errs, dirErr)
+				continue
+			}
+			if _, statErr := os.Stat(diskDir); statErr != nil {
+				if errors.Is(statErr, fs.ErrNotExist) {
+					logrus.Warnf("Ignoring non-existent disk %#q", diskName)
+					continue
+				}
+				errs = append(errs, statErr)
+				continue
+			}
+			logrus.WithError(err).Warnf("Force deleting uninspectable disk %#q", diskName)
+			disk = &store.Disk{Name: diskName, Dir: diskDir}
 		}
 
 		if !force {
 			if disk.Instance != "" {
-				return fmt.Errorf("cannot delete disk %#q in use by instance %#q", disk.Name, disk.Instance)
+				errs = append(errs, fmt.Errorf("cannot delete disk %#q in use by instance %#q", disk.Name, disk.Instance))
+				continue
 			}
 			var refInstances []string
 			for _, inst := range instances {
@@ -299,11 +318,12 @@ func diskDeleteAction(cmd *cobra.Command, args []string) error {
 		}
 
 		if err := deleteDisk(disk); err != nil {
-			return fmt.Errorf("failed to delete disk %#q: %w", diskName, err)
+			errs = append(errs, fmt.Errorf("failed to delete disk %#q: %w", diskName, err))
+			continue
 		}
 		logrus.Infof("Deleted %#q (%#q)", diskName, disk.Dir)
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 func deleteDisk(disk *store.Disk) error {
@@ -339,6 +359,7 @@ $ limactl disk unlock DISK1 DISK2 ...
 
 func diskUnlockAction(cmd *cobra.Command, args []string) error {
 	ctx := cmd.Context()
+	var errs []error
 	for _, diskName := range args {
 		disk, err := store.InspectDisk(diskName, nil)
 		if err != nil {
@@ -346,7 +367,8 @@ func diskUnlockAction(cmd *cobra.Command, args []string) error {
 				logrus.Warnf("Ignoring non-existent disk %#q", diskName)
 				continue
 			}
-			return err
+			errs = append(errs, err)
+			continue
 		}
 		if disk.Instance == "" {
 			logrus.Warnf("Ignoring unlocked disk %#q", diskName)
@@ -366,11 +388,12 @@ func diskUnlockAction(cmd *cobra.Command, args []string) error {
 			}
 		}
 		if err := disk.Unlock(); err != nil {
-			return fmt.Errorf("failed to unlock disk %#q: %w", diskName, err)
+			errs = append(errs, fmt.Errorf("failed to unlock disk %#q: %w", diskName, err))
+			continue
 		}
 		logrus.Infof("Unlocked disk %#q (%#q)", diskName, disk.Dir)
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 func newDiskResizeCommand() *cobra.Command {

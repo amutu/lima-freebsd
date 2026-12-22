@@ -19,7 +19,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/Code-Hex/vz/v3"
+	"github.com/Code-Hex/vz/v4"
 	"github.com/coreos/go-semver/semver"
 	"github.com/docker/go-units"
 	"github.com/lima-vm/go-qcow2reader"
@@ -129,8 +129,18 @@ func startVM(ctx context.Context, inst *limatype.Instance, sshLocalPort int, onV
 		return nil, nil, nil, err
 	}
 
+	// Register before Start so that no state change is missed.
+	// vz drops a notification when the channel is full, so give it some room.
+	stateCh := make(chan vz.VirtualMachineState, 16)
+	stopStateNotify, err := machine.StateChangedNotify(stateCh)
+	if err != nil {
+		retainedFDs.CloseAll()
+		return nil, nil, nil, err
+	}
+
 	err = machine.Start()
 	if err != nil {
+		stopStateNotify()
 		retainedFDs.CloseAll()
 		return nil, nil, nil, err
 	}
@@ -141,6 +151,7 @@ func startVM(ctx context.Context, inst *limatype.Instance, sshLocalPort int, onV
 	go func() {
 		// Handle errors via errCh and handle stop vm during context close
 		defer func() {
+			stopStateNotify()
 			retainedFDs.CloseAll()
 		}()
 		for {
@@ -151,7 +162,7 @@ func startVM(ctx context.Context, inst *limatype.Instance, sshLocalPort int, onV
 					_, err := machine.RequestStop()
 					logrus.Errorf("Error while stopping the VM %#q", err)
 				}
-			case newState := <-machine.StateChangedNotify():
+			case newState := <-stateCh:
 				switch newState {
 				case vz.VirtualMachineStateRunning:
 					pidFile := filepath.Join(inst.Dir, filenames.PIDFile(*inst.Config.VMType))
@@ -715,38 +726,45 @@ func attachDisks(ctx context.Context, inst *limatype.Instance, vmConfig *vz.Virt
 	return nil
 }
 
-func attachDisplay(inst *limatype.Instance, vmConfig *vz.VirtualMachineConfiguration) error {
-	switch *inst.Config.Video.Display {
-	case "vz", "default":
-		var graphicsDeviceConfiguration vz.GraphicsDeviceConfiguration
-		if *inst.Config.OS == limatype.DARWIN {
-			var err error
-			graphicsDeviceConfiguration, err = newMacGraphicsDeviceConfiguration(1920, 1200, 80)
-			if err != nil {
-				return err
-			}
-		} else {
-			var err error
-			graphicsDeviceConfiguration, err = vz.NewVirtioGraphicsDeviceConfiguration()
-			if err != nil {
-				return err
-			}
-			scanoutConfiguration, err := vz.NewVirtioGraphicsScanoutConfiguration(1920, 1200)
-			if err != nil {
-				return err
-			}
-			graphicsDeviceConfiguration.(*vz.VirtioGraphicsDeviceConfiguration).SetScanouts(scanoutConfiguration)
-		}
-
-		vmConfig.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{
-			graphicsDeviceConfiguration,
-		})
-		return nil
+func hasGraphicsDevice(videoDisplay string) (bool, error) {
+	switch videoDisplay {
+	case "vz", "default", "headless":
+		return true, nil
 	case "none":
-		return nil
+		return false, nil
 	default:
-		return fmt.Errorf("unexpected video display %#q", *inst.Config.Video.Display)
+		return false, fmt.Errorf("unexpected video display %#q", videoDisplay)
 	}
+}
+
+func attachDisplay(inst *limatype.Instance, vmConfig *vz.VirtualMachineConfiguration) error {
+	if attach, err := hasGraphicsDevice(*inst.Config.Video.Display); err != nil || !attach {
+		return err
+	}
+	var graphicsDeviceConfiguration vz.GraphicsDeviceConfiguration
+	if *inst.Config.OS == limatype.DARWIN {
+		var err error
+		graphicsDeviceConfiguration, err = newMacGraphicsDeviceConfiguration(1920, 1200, 80)
+		if err != nil {
+			return err
+		}
+	} else {
+		var err error
+		graphicsDeviceConfiguration, err = vz.NewVirtioGraphicsDeviceConfiguration()
+		if err != nil {
+			return err
+		}
+		scanoutConfiguration, err := vz.NewVirtioGraphicsScanoutConfiguration(1920, 1200)
+		if err != nil {
+			return err
+		}
+		graphicsDeviceConfiguration.(*vz.VirtioGraphicsDeviceConfiguration).SetScanouts(scanoutConfiguration)
+	}
+
+	vmConfig.SetGraphicsDevicesVirtualMachineConfiguration([]vz.GraphicsDeviceConfiguration{
+		graphicsDeviceConfiguration,
+	})
+	return nil
 }
 
 func directorySharingDevicesGeneric(origMounts []limatype.Mount) ([]vz.DirectorySharingDeviceConfiguration, error) {

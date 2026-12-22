@@ -6,7 +6,6 @@ package usernet
 import (
 	"bufio"
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -22,6 +21,8 @@ import (
 	"github.com/containers/gvisor-tap-vsock/pkg/virtualnetwork"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/sync/errgroup"
+
+	"github.com/lima-vm/lima/v2/pkg/acceptloop"
 )
 
 type GVisorNetstackOpts struct {
@@ -152,33 +153,14 @@ func listenQEMU(ctx context.Context, vn *virtualnetwork.VirtualNetwork) error {
 	}
 
 	go func() {
-		defer listener.Close()
-		<-ctx.Done()
-	}()
-
-	go func() {
-		for {
-			conn, err := listener.Accept()
-			if err != nil {
-				if errors.Is(err, net.ErrClosed) {
-					return
-				}
-				logrus.Error("QEMU accept failed", err)
+		err := acceptloop.Serve(ctx, listener, func(conn net.Conn) {
+			if err := vn.AcceptQemu(ctx, conn); err != nil {
+				logrus.WithError(err).Error("QEMU connection closed with error")
 			}
-
-			go func() {
-				err = vn.AcceptQemu(ctx, conn)
-				if err != nil {
-					logrus.Error("QEMU connection closed with error", err)
-				}
-				conn.Close()
-			}()
-			select {
-			case <-ctx.Done():
-				return
-			default:
-				continue
-			}
+			conn.Close()
+		})
+		if err != nil {
+			logrus.WithError(err).Error("Stopped accepting QEMU connections")
 		}
 	}()
 
@@ -193,21 +175,7 @@ func listenFD(ctx context.Context, vn *virtualnetwork.VirtualNetwork) error {
 	}
 
 	go func() {
-		defer listener.Close()
-		<-ctx.Done()
-	}()
-
-	go func() {
-		for {
-			conn, err := listener.Accept()
-			if err != nil {
-				if errors.Is(err, net.ErrClosed) {
-					return
-				}
-				logrus.Error("FD accept failed", err)
-				continue // since conn is nil
-			}
-
+		err := acceptloop.Serve(ctx, listener, func(conn net.Conn) {
 			files, err := fd.Get(conn.(*net.UnixConn), 1, []string{"client"})
 			if err != nil {
 				logrus.Error("Failed to get FD via socket", err)
@@ -222,19 +190,14 @@ func listenFD(ctx context.Context, vn *virtualnetwork.VirtualNetwork) error {
 			}
 			files[0].Close()
 
-			go func() {
-				err = vn.AcceptBess(ctx, &UDPFileConn{Conn: fileConn})
-				if err != nil {
-					logrus.Error("FD connection closed with error", err)
-				}
-				fileConn.Close()
-			}()
-			select {
-			case <-ctx.Done():
-				return
-			default:
-				continue
+			err = vn.AcceptBess(ctx, &UDPFileConn{Conn: fileConn})
+			if err != nil {
+				logrus.WithError(err).Error("FD connection closed with error")
 			}
+			fileConn.Close()
+		})
+		if err != nil {
+			logrus.WithError(err).Error("Stopped accepting FD connections")
 		}
 	}()
 
@@ -292,7 +255,9 @@ func muxWithExtension(n *virtualnetwork.VirtualNetwork) *http.ServeMux {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeoutSeconds)*time.Second)
 		defer cancel()
-		// Wait until the port is available.
+		// Wait until the port is available, checking less often after the first 30 seconds.
+		retryDelay := 100 * time.Millisecond
+		slowDownAt := time.Now().Add(30 * time.Second)
 		for {
 			conn, err := n.DialContextTCP(ctx, addr)
 			if err == nil {
@@ -310,17 +275,51 @@ func muxWithExtension(n *virtualnetwork.VirtualNetwork) *http.ServeMux {
 			default:
 			}
 			logrus.Debugf("Waiting for port to become available on %s", addr)
-			time.Sleep(1 * time.Second)
+			if time.Now().After(slowDownAt) {
+				retryDelay = time.Second
+			}
+			time.Sleep(retryDelay)
 		}
 	})
 	return m
 }
 
+// Limits for the host search domains that the DHCP server sends to the guest. A longer list can make
+// the DHCP reply larger than the guest accepts, and the guest then gets no IP address.
+// The values are the search list limits of macOS resolver(5).
+// See https://github.com/lima-vm/lima/issues/5791.
+const (
+	maxSearchDomains    = 6
+	maxSearchListLength = 256
+)
+
 func searchDomains() []string {
-	if runtime.GOOS != "windows" {
-		return resolveSearchDomain("/etc/resolv.conf")
+	if runtime.GOOS == "windows" {
+		return nil
 	}
-	return nil
+	domains := resolveSearchDomain("/etc/resolv.conf")
+	limited := limitSearchDomains(domains, maxSearchDomains, maxSearchListLength)
+	if len(limited) < len(domains) {
+		logrus.Warnf("Using only the first %d of %d host search domains: the search list sent to the guest is limited to %d domains and %d characters",
+			len(limited), len(domains), maxSearchDomains, maxSearchListLength)
+	}
+	return limited
+}
+
+// limitSearchDomains returns the leading domains that fit within maxDomains domains
+// and, joined with spaces, within maxLength characters.
+func limitSearchDomains(domains []string, maxDomains, maxLength int) []string {
+	length := 0
+	for i, domain := range domains {
+		if i > 0 {
+			length++ // space separator
+		}
+		length += len(domain)
+		if i >= maxDomains || length > maxLength {
+			return domains[:i]
+		}
+	}
+	return domains
 }
 
 func resolveSearchDomain(file string) []string {
@@ -334,8 +333,8 @@ func resolveSearchDomain(file string) []string {
 	searchPrefix := "search "
 	for sc.Scan() {
 		if after, ok := strings.CutPrefix(sc.Text(), searchPrefix); ok {
-			searchDomains := strings.Split(after, " ")
-			logrus.Debugf("Using search domains: %v", searchDomains)
+			searchDomains := strings.Fields(after)
+			logrus.Debugf("Found search domains: %v", searchDomains)
 			return searchDomains
 		}
 	}

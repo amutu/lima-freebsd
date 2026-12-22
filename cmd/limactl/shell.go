@@ -51,6 +51,8 @@ Environment Variables:
   --preserve-env: Propagates host environment variables to the guest instance.
                   Use LIMA_SHELLENV_BLOCK to specify variables to block (prefix with + to extend the default blocklist).
                   Use LIMA_SHELLENV_ALLOW to exempt specific variables from the blocklist.
+  --allow-env, --block-env: Append patterns to LIMA_SHELLENV_ALLOW and LIMA_SHELLENV_BLOCK
+                  (or to the default blocklist) for this command only. Both imply --preserve-env.
 
 Hint: try --debug to show the detailed logs, if it seems hanging (mostly due to some SSH issue).
 `
@@ -76,6 +78,8 @@ func newShellCommand() *cobra.Command {
 	shellCmd.Flags().String("workdir", "", "Working directory")
 	shellCmd.Flags().Bool("reconnect", false, "Reconnect to the SSH session")
 	shellCmd.Flags().Bool("preserve-env", false, "Propagate environment variables to the shell")
+	shellCmd.Flags().StringSlice("allow-env", []string{}, "Comma-separated list of additional environment variable patterns to allow (implies --preserve-env)")
+	shellCmd.Flags().StringSlice("block-env", []string{}, "Comma-separated list of additional environment variable patterns to block (implies --preserve-env)")
 	shellCmd.Flags().Bool("start", false, "Start the instance if it is not already running")
 	shellCmd.Flags().String("sync", "", "Copy a host directory to the guest and vice-versa upon exit")
 	shellCmd.Flags().StringArray("sync-exclude", nil, "Exclude pattern for --sync (can be specified multiple times)")
@@ -188,28 +192,8 @@ func shellAction(cmd *cobra.Command, args []string) error {
 	}
 	if restart && sshutil.IsControlMasterExisting(inst.Dir) {
 		logrus.Infof("Exiting ssh session for the instance %#q", instName)
-
-		sshConfig := &ssh.SSHConfig{
-			ConfigFile:     inst.SSHConfigFile,
-			Persist:        false,
-			AdditionalArgs: []string{},
-		}
-
-		if err := ssh.ExitMaster(inst.Hostname, inst.SSHLocalPort, sshConfig); err != nil {
-			// `ssh -O exit` fails when the control socket file exists but the
-			// master process is already dead (unclean hostagent exit: kill -9,
-			// OOM, host crash). That stale state is exactly what --reconnect is
-			// meant to recover from, so only surface the error when a master is
-			// still alive; otherwise drop the stale socket and continue so a
-			// fresh master can be established.
-			removed, rmErr := sshutil.RemoveStaleControlMaster(ctx, inst.Dir)
-			if rmErr != nil {
-				return rmErr
-			}
-			if !removed {
-				return err
-			}
-			logrus.WithError(err).Warnf("Removed stale ssh control socket for the instance %#q after the master had already exited", instName)
+		if err := exitSSHMaster(ctx, inst); err != nil {
+			return err
 		}
 	}
 
@@ -366,8 +350,28 @@ func shellAction(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	allowEnv, err := cmd.Flags().GetStringSlice("allow-env")
+	if err != nil {
+		return err
+	}
+	if err := envutil.ValidatePatterns(allowEnv); err != nil {
+		return fmt.Errorf("invalid --allow-env pattern: %w", err)
+	}
+	blockEnv, err := cmd.Flags().GetStringSlice("block-env")
+	if err != nil {
+		return err
+	}
+	if err := envutil.ValidatePatterns(blockEnv); err != nil {
+		return fmt.Errorf("invalid --block-env pattern: %w", err)
+	}
+	if len(allowEnv) > 0 || len(blockEnv) > 0 {
+		preserveEnv = true
+	}
+	if err := validateWindowsShellFlags(inst, workDir, preserveEnv); err != nil {
+		return err
+	}
 	if preserveEnv {
-		filteredEnv := envutil.FilterEnvironment()
+		filteredEnv := envutil.FilterEnvironment(allowEnv, blockEnv)
 		if len(filteredEnv) > 0 {
 			envPrefix = "env "
 			for _, envVar := range filteredEnv {
@@ -565,6 +569,20 @@ func windowsQuoteShell(shell string) string {
 		return shell
 	}
 	return `"` + shell + `"`
+}
+
+// validateWindowsShellFlags verifies that flags unsupported by Windows guests are not provided.
+func validateWindowsShellFlags(inst *limatype.Instance, workDir string, preserveEnv bool) error {
+	if inst == nil || inst.Config == nil || inst.Config.OS == nil || *inst.Config.OS != limatype.WINDOWS {
+		return nil
+	}
+	if workDir != "" {
+		return errors.New("cannot use `--workdir` with a Windows guest")
+	}
+	if preserveEnv {
+		return errors.New("cannot use `--preserve-env` with a Windows guest")
+	}
+	return nil
 }
 
 // selectPrompt is uiutil.Select, replaced in tests.
@@ -1083,4 +1101,35 @@ func hasMetadataDelta(attrs string) bool {
 		}
 	}
 	return false
+}
+
+// exitSSHMaster exits the persistent SSH ControlMaster of the instance, so that
+// the next ssh command starts a new one.
+func exitSSHMaster(ctx context.Context, inst *limatype.Instance) error {
+	if !sshutil.IsControlMasterExisting(inst.Dir) {
+		return nil
+	}
+	sshConfig := &ssh.SSHConfig{
+		ConfigFile:     inst.SSHConfigFile,
+		Persist:        false,
+		AdditionalArgs: []string{},
+	}
+	err := ssh.ExitMaster(inst.Hostname, inst.SSHLocalPort, sshConfig)
+	if err == nil {
+		return nil
+	}
+	// `ssh -O exit` fails when the control socket file exists but the
+	// master process is already dead (unclean hostagent exit: kill -9,
+	// OOM, host crash). Only surface the error when a master is still
+	// alive; otherwise drop the stale socket so a fresh master can be
+	// established.
+	removed, rmErr := sshutil.RemoveStaleControlMaster(ctx, inst.Dir)
+	if rmErr != nil {
+		return rmErr
+	}
+	if !removed {
+		return err
+	}
+	logrus.WithError(err).Warnf("Removed stale ssh control socket for the instance %#q after the master had already exited", inst.Name)
+	return nil
 }

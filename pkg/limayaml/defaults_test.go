@@ -9,9 +9,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -248,7 +250,7 @@ func TestFillDefault(t *testing.T) {
 	expect.Mounts[0].Writable = new(false)
 	expect.Mounts[0].SSHFS.Cache = new(true)
 	expect.Mounts[0].SSHFS.FollowSymlinks = new(false)
-	expect.Mounts[0].SSHFS.SFTPDriver = new("")
+	expect.Mounts[0].SSHFS.SFTPDriver = new(limatype.SFTPDriver)
 	expect.Mounts[0].NineP.SecurityModel = new(Default9pSecurityModel)
 	expect.Mounts[0].NineP.ProtocolVersion = new(Default9pProtocolVersion)
 	expect.Mounts[0].NineP.Msize = new(Default9pMsize)
@@ -260,7 +262,7 @@ func TestFillDefault(t *testing.T) {
 	expect.Mounts[1].Writable = new(false)
 	expect.Mounts[1].SSHFS.Cache = new(true)
 	expect.Mounts[1].SSHFS.FollowSymlinks = new(false)
-	expect.Mounts[1].SSHFS.SFTPDriver = new("")
+	expect.Mounts[1].SSHFS.SFTPDriver = new(limatype.SFTPDriver)
 	expect.Mounts[1].NineP.SecurityModel = new(Default9pSecurityModel)
 	expect.Mounts[1].NineP.ProtocolVersion = new(Default9pProtocolVersion)
 	expect.Mounts[1].NineP.Msize = new(Default9pMsize)
@@ -487,7 +489,7 @@ func TestFillDefault(t *testing.T) {
 	}
 	expect.Mounts[0].SSHFS.Cache = new(true)
 	expect.Mounts[0].SSHFS.FollowSymlinks = new(false)
-	expect.Mounts[0].SSHFS.SFTPDriver = new("")
+	expect.Mounts[0].SSHFS.SFTPDriver = new(limatype.SFTPDriver)
 	expect.Mounts[0].NineP.SecurityModel = new(Default9pSecurityModel)
 	expect.Mounts[0].NineP.ProtocolVersion = new(Default9pProtocolVersion)
 	expect.Mounts[0].NineP.Msize = new(Default9pMsize)
@@ -1146,4 +1148,91 @@ func TestValidatePasswordlessSudoFalseNoPlainRequiredOnMacOS(t *testing.T) {
 	}
 	err := Validate(y, false)
 	assert.NilError(t, err)
+}
+
+// TestFillDefaultMountLocationPrecedence verifies that when two mounts share a
+// mountPoint, the location from the highest priority source wins.
+func TestFillDefaultMountLocationPrecedence(t *testing.T) {
+	limaHome := t.TempDir()
+	t.Setenv("LIMA_HOME", limaHome)
+	configDir := filepath.Join(limaHome, filenames.ConfigDir)
+	assert.NilError(t, os.MkdirAll(configDir, 0o755))
+
+	writeConfig := func(name, location string) {
+		b := []byte("mounts:\n- location: " + location + "\n  mountPoint: /mnt/data\n")
+		assert.NilError(t, os.WriteFile(filepath.Join(configDir, name), b, 0o644))
+	}
+	writeConfig(filenames.Default, filepath.Join(limaHome, "from-default"))
+	writeConfig(filenames.Override, filepath.Join(limaHome, "from-override"))
+
+	y, err := Load(t.Context(), []byte("{}"), filepath.Join(limaHome, "inst", "lima.yaml"))
+	assert.NilError(t, err)
+
+	var got []string
+	for _, m := range y.Mounts {
+		if m.MountPoint != nil && *m.MountPoint == "/mnt/data" {
+			got = append(got, m.Location)
+		}
+	}
+	assert.DeepEqual(t, got, []string{filepath.Join(limaHome, "from-override")})
+}
+
+func TestFieldsNotMergedByReflectionExist(t *testing.T) {
+	for _, path := range fieldsNotMergedByReflection {
+		typ := reflect.TypeFor[limatype.LimaYAML]()
+		for name := range strings.SplitSeq(path, ".") {
+			f, ok := typ.FieldByName(name)
+			assert.Assert(t, ok, "unknown field %q in fieldsNotMergedByReflection", path)
+			typ = f.Type
+		}
+	}
+}
+
+// TestFillDefaultFieldsNotMergedByReflection covers the entries of fieldsNotMergedByReflection
+// that are not covered by the other tests.
+//
+//nolint:staticcheck // CPUType and Rosetta are deprecated
+func TestFillDefaultFieldsNotMergedByReflection(t *testing.T) {
+	mounts := func(writable bool) []limatype.Mount {
+		return []limatype.Mount{{Location: "/src", MountPoint: new("/mnt"), Writable: new(writable)}}
+	}
+	y := limatype.LimaYAML{MinimumLimaVersion: new("2.0.0"), Mounts: mounts(true)}
+	d := limatype.LimaYAML{
+		Base:    limatype.BaseTemplates{{URL: "template:default"}},
+		CPUType: limatype.CPUType{limatype.X8664: "max"},
+		Rosetta: limatype.Rosetta{Enabled: new(true)},
+		Mounts:  mounts(false),
+	}
+	o := limatype.LimaYAML{MinimumLimaVersion: new("1.0.0")}
+	FillDefault(t.Context(), &y, &d, &o, "test.yaml", false)
+	assert.Equal(t, len(y.Base), 0)
+	assert.Equal(t, *y.MinimumLimaVersion, "2.0.0")
+	assert.Equal(t, len(y.CPUType), 0)
+	assert.Assert(t, y.Rosetta.Enabled == nil)
+	assert.Equal(t, len(y.Mounts), 1)
+	assert.Assert(t, *y.Mounts[0].Writable, "y must win over d")
+}
+
+func TestFillDefaultParamFromOverrideIsUsedInTemplates(t *testing.T) {
+	y := limatype.LimaYAML{
+		Param: map[string]string{"A": "y", "B": "y"},
+		Provision: []limatype.Provision{
+			{Mode: limatype.ProvisionModeSystem, Script: new("echo {{.Param.A}} {{.Param.B}} {{.Param.C}}")},
+		},
+	}
+	d := limatype.LimaYAML{Param: map[string]string{"A": "d", "C": "d"}}
+	o := limatype.LimaYAML{Param: map[string]string{"B": "o"}}
+	FillDefault(t.Context(), &y, &d, &o, "test.yaml", false)
+	assert.DeepEqual(t, map[string]string{"A": "y", "B": "o", "C": "d"}, y.Param)
+	assert.Equal(t, "echo y o d", *y.Provision[0].Script)
+}
+
+func TestFillDefaultCACertificatesAreUniquelyAppendedInOrder(t *testing.T) {
+	y := limatype.LimaYAML{CACertificates: limatype.CACertificates{Files: []string{"a", "b"}, Certs: []string{"y"}}}
+	d := limatype.LimaYAML{CACertificates: limatype.CACertificates{Files: []string{"b", "c"}, Certs: []string{"d"}}}
+	o := limatype.LimaYAML{CACertificates: limatype.CACertificates{Files: []string{"e", "a"}, Certs: []string{"o", "o"}}}
+	FillDefault(t.Context(), &y, &d, &o, "test.yaml", false)
+	// d, y, o order, as cloud-init names the certificate files by their position in the list
+	assert.DeepEqual(t, []string{"b", "c", "a", "e"}, y.CACertificates.Files)
+	assert.DeepEqual(t, []string{"d", "y", "o"}, y.CACertificates.Certs)
 }

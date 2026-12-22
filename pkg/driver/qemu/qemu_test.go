@@ -4,12 +4,17 @@
 package qemu
 
 import (
+	"bytes"
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"testing"
 
 	"github.com/coreos/go-semver/semver"
+	"github.com/sirupsen/logrus"
 	"gotest.tools/v3/assert"
 
 	"github.com/lima-vm/lima/v2/pkg/driver"
@@ -34,6 +39,18 @@ func TestFindSnapshotTagByID(t *testing.T) {
 
 	_, err = findSnapshotTagByID(snapshots, "missing")
 	assert.ErrorContains(t, err, `snapshot ID "missing" not found`)
+}
+
+func TestHmpErrorMessage(t *testing.T) {
+	testCases := map[string]string{
+		"warning: something\r\n":            "",
+		"the word Error: inside a line\r\n": "",
+		"Error: Migration is disabled when VirtFS export path '/home/user' is mounted\r\n":      "Migration is disabled when VirtFS export path '/home/user' is mounted",
+		"warning: something\r\nError: Snapshot 'foo' does not exist in one or more devices\r\n": "Snapshot 'foo' does not exist in one or more devices",
+	}
+	for output, expected := range testCases {
+		assert.Equal(t, hmpErrorMessage(output), expected)
+	}
 }
 
 func TestArgValue(t *testing.T) {
@@ -328,4 +345,210 @@ func TestValidateRejectsHostLoopbackFalse(t *testing.T) {
 	assert.NilError(t, validateConfig(cfg))
 	l := &LimaQemuDriver{Instance: &limatype.Instance{Config: cfg}}
 	assert.ErrorContains(t, l.Validate(t.Context()), "field `networkOpts.hostLoopback: false` is not supported for vmType: qemu")
+}
+
+func TestCoordinateQEMUWaitNoRaceOrPanic(t *testing.T) {
+	t.Run("usernet errors first and waits for qemu exit", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		qWaitCh := make(chan error, 1)
+		qWaitErrCh := make(chan error, 1)
+		usernetErrCh := make(chan error, 1)
+
+		go coordinateQEMUWait(cancel, qWaitCh, qWaitErrCh, usernetErrCh)
+
+		usernetErrCh <- errors.New("usernet failed")
+		<-ctx.Done()
+		qWaitErrCh <- errors.New("qemu killed")
+
+		err, ok := <-qWaitCh
+		assert.Assert(t, ok, "expected joined error before channel close")
+		assert.ErrorContains(t, err, "usernet failed")
+		assert.ErrorContains(t, err, "qemu killed")
+		_, open := <-qWaitCh
+		assert.Assert(t, !open, "expected qWaitCh to be closed")
+	})
+
+	t.Run("qemu exits before concurrent usernet error without panic", func(t *testing.T) {
+		_, cancel := context.WithCancel(t.Context())
+		qWaitCh := make(chan error, 1)
+		qWaitErrCh := make(chan error, 1)
+		usernetErrCh := make(chan error, 1)
+
+		var wg sync.WaitGroup
+		wg.Go(func() {
+			coordinateQEMUWait(cancel, qWaitCh, qWaitErrCh, usernetErrCh)
+		})
+
+		qWaitErrCh <- errors.New("qemu exited early")
+		usernetErrCh <- errors.New("usernet late error")
+		wg.Wait()
+
+		err, ok := <-qWaitCh
+		assert.Assert(t, ok, "expected error before channel close")
+		assert.ErrorContains(t, err, "qemu exited early")
+		_, open := <-qWaitCh
+		assert.Assert(t, !open, "expected qWaitCh to be closed")
+	})
+
+	t.Run("clean exit with nil wait error closes channel", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		qWaitCh := make(chan error, 1)
+		qWaitErrCh := make(chan error, 1)
+		usernetErrCh := make(chan error, 1)
+
+		go coordinateQEMUWait(cancel, qWaitCh, qWaitErrCh, usernetErrCh)
+		qWaitErrCh <- nil
+
+		err, ok := <-qWaitCh
+		assert.Assert(t, ok, "expected nil result before channel close")
+		assert.NilError(t, err)
+		<-ctx.Done()
+		_, open := <-qWaitCh
+		assert.Assert(t, !open, "expected qWaitCh to be closed")
+	})
+}
+
+func TestResolveCPUType(t *testing.T) {
+	arch := limatype.X8664
+	y := &limatype.LimaYAML{
+		Arch: &arch,
+		VMOpts: limatype.VMOpts{
+			limatype.QEMU: limatype.QEMUOpts{
+				CPUType: map[limatype.Arch]string{
+					"amd64":        "host",
+					limatype.X8664: "qemu64",
+				},
+			},
+		},
+	}
+
+	var logBuf bytes.Buffer
+	origOut := logrus.StandardLogger().Out
+	logrus.SetOutput(&logBuf)
+	t.Cleanup(func() { logrus.SetOutput(origOut) })
+
+	got := resolveCPUType(y, semver.New("9.0.0"))
+	assert.Equal(t, got, "qemu64")
+	assert.Assert(t, bytes.Contains(logBuf.Bytes(), []byte("uses unsupported arch `amd64`")), "expected warning log, got: %s", logBuf.String())
+
+	qemuOpts, ok := y.VMOpts[limatype.QEMU].(limatype.QEMUOpts)
+	assert.Assert(t, ok)
+	_, hasInvalid := qemuOpts.CPUType["amd64"]
+	assert.Assert(t, !hasInvalid, "expected unsupported arch key to be ignored")
+}
+
+func TestInspectFeatures(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses POSIX shell script for fake QEMU")
+	}
+
+	t.Run("isolates help buffers per command", func(t *testing.T) {
+		fakeQemu := filepath.Join(t.TempDir(), "qemu-fake")
+		script := `#!/bin/sh
+case "$*" in
+  *"-accel help"*)
+    printf "Accelerators supported in QEMU binary:\ntcg\nkvm\n"
+    ;;
+  *"-netdev help"*)
+    printf "Available netdev backend types:\nuser\nsocket\n"
+    ;;
+  *"-machine help"*)
+    printf "Supported machines are:\nq35\npc\n"
+    ;;
+  *"-cpu help"*)
+    printf "Available CPUs:\nx86 qemu64\n"
+    ;;
+  *)
+    echo "unexpected args: $*" >&2
+    exit 1
+    ;;
+esac
+`
+		assert.NilError(t, os.WriteFile(fakeQemu, []byte(script), 0o755))
+
+		f, err := inspectFeatures(t.Context(), fakeQemu, "q35")
+		assert.NilError(t, err)
+		assert.Equal(t, string(f.AccelHelp), "Accelerators supported in QEMU binary:\ntcg\nkvm\n")
+		assert.Equal(t, string(f.NetdevHelp), "Available netdev backend types:\nuser\nsocket\n")
+		assert.Equal(t, string(f.MachineHelp), "Supported machines are:\nq35\npc\n")
+		assert.Equal(t, string(f.CPUHelp), "Available CPUs:\nx86 qemu64\n")
+	})
+
+	t.Run("falls back to stderr when prior command wrote stdout", func(t *testing.T) {
+		fakeQemu := filepath.Join(t.TempDir(), "qemu-fake")
+		script := `#!/bin/sh
+case "$*" in
+  *"-accel help"*)
+    printf "accel-stdout\n"
+    ;;
+  *"-netdev help"*)
+    printf "netdev-stderr\n" >&2
+    ;;
+  *"-machine help"*)
+    printf "machine-stdout\n"
+    ;;
+  *"-cpu help"*)
+    printf "cpu-stderr\n" >&2
+    ;;
+esac
+`
+		assert.NilError(t, os.WriteFile(fakeQemu, []byte(script), 0o755))
+
+		f, err := inspectFeatures(t.Context(), fakeQemu, "q35")
+		assert.NilError(t, err)
+		assert.Equal(t, string(f.AccelHelp), "accel-stdout\n")
+		assert.Equal(t, string(f.NetdevHelp), "netdev-stderr\n")
+		assert.Equal(t, string(f.MachineHelp), "machine-stdout\n")
+		assert.Equal(t, string(f.CPUHelp), "cpu-stderr\n")
+	})
+
+	t.Run("accel failure returns error and optional check failure leaves field empty", func(t *testing.T) {
+		fakeQemu := filepath.Join(t.TempDir(), "qemu-fake")
+		script := `#!/bin/sh
+case "$*" in
+  *"-accel help"*)
+    echo "accel boom" >&2
+    exit 1
+    ;;
+esac
+`
+		assert.NilError(t, os.WriteFile(fakeQemu, []byte(script), 0o755))
+		_, err := inspectFeatures(t.Context(), fakeQemu, "q35")
+		assert.ErrorContains(t, err, "accel boom")
+
+		script2 := `#!/bin/sh
+case "$*" in
+  *"-accel help"*)
+    printf "tcg\n"
+    ;;
+  *)
+    echo "unsupported" >&2
+    exit 1
+    ;;
+esac
+`
+		assert.NilError(t, os.WriteFile(fakeQemu, []byte(script2), 0o755))
+		f, err := inspectFeatures(t.Context(), fakeQemu, "q35")
+		assert.NilError(t, err)
+		assert.Equal(t, string(f.AccelHelp), "tcg\n")
+		assert.Equal(t, len(f.NetdevHelp), 0)
+		assert.Equal(t, len(f.MachineHelp), 0)
+		assert.Equal(t, len(f.CPUHelp), 0)
+	})
+}
+
+func TestStreamReconnectOpt(t *testing.T) {
+	assert.Equal(t, streamReconnectOpt(nil), "")
+	assert.Equal(t, streamReconnectOpt(semver.New("7.2.0")), "")
+	assert.Equal(t, streamReconnectOpt(semver.New("8.0.0")), ",reconnect=1")
+	assert.Equal(t, streamReconnectOpt(semver.New("9.1.0")), ",reconnect=1")
+	assert.Equal(t, streamReconnectOpt(semver.New("9.2.0")), ",reconnect-ms=500")
+}
+
+func TestHasHostCPUNilVersion(t *testing.T) {
+	// Must not panic when the QEMU version could not be detected.
+	got := hasHostCPU(nil)
+	if runtime.GOOS == "windows" {
+		assert.Assert(t, !got)
+	}
 }

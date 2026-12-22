@@ -6,9 +6,9 @@ Supported host OS:
 - macOS (the latest version is recommended)
 - Linux
 - FreeBSD
+- Windows
 - NetBSD (untested)
 - DragonFlyBSD (untested)
-- Windows (untested)
 
 Prerequisite:
 - QEMU (Required, only if [QEMU]({{< ref "/docs/config/vmtype#qemu" >}}) driver is used)
