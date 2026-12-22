@@ -12,8 +12,8 @@ set -eu
 PATH="/usr/local/bin:/usr/local/sbin:$PATH"
 export PATH
 
-scriptdir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-repo_root=$(CDPATH= cd -- "$scriptdir/.." && pwd)
+scriptdir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+repo_root=$(CDPATH='' cd -- "$scriptdir/.." && pwd)
 cd "$repo_root"
 
 if command -v git >/dev/null 2>&1; then
@@ -34,6 +34,7 @@ export LIMA_HOME="${LIMA_HOME:-$HOME/.lima}"
 RESULTS=""
 REPORT_FILE=""
 STATUS=0
+CLEANED_UP=0
 NAME=""
 ARCH=""
 SUITE=""
@@ -113,8 +114,8 @@ write_report() {
 			printf '| %s | %s | %s | %s |\n' "$id" "$desc" "$st" "$ev"
 		done <"$RESULTS"
 		printf '\n## 说明\n\n'
-		printf -- '- 本报告由 `hack/freebsd-ci.sh` 在 FreeBSD 主机上的 GitHub Actions（`vmactions/freebsd-vm`）中生成。\n'
-		printf -- '- `bhyve` 驱动不在本 workflow 的测试范围内；QEMU 在 FreeBSD 上只能使用 TCG 软件模拟。\n'
+		printf -- '- 本报告由 hack/freebsd-ci.sh 在 FreeBSD 主机上的 GitHub Actions（vmactions/freebsd-vm）中生成。\n'
+		printf -- '- bhyve 驱动不在本 workflow 的测试范围内；QEMU 在 FreeBSD 上只能使用 TCG 软件模拟。\n'
 		if [ "$SUITE" = guest ]; then
 			printf -- '- FreeBSD guest 首次启动耗时过长（本机实测约 1h44m），CI 仅启动 Alpine Linux guest。\n'
 		fi
@@ -122,6 +123,8 @@ write_report() {
 }
 
 cleanup() {
+	[ "$CLEANED_UP" -eq 0 ] || return 0
+	CLEANED_UP=1
 	set +e
 	collect_logs
 	write_report
@@ -336,6 +339,7 @@ run_guest() {
 		fail G-03 "guest 内核与架构 (uname -srm)" "rc=$rc out=$out"
 	fi
 
+	# shellcheck disable=SC2016
 	if out=$(shell_cmd sh -c '. /etc/os-release; echo "$ID $VERSION_ID"' 2>&1); then
 		rc=0
 	else
@@ -347,6 +351,7 @@ run_guest() {
 		fail G-04 "guest 发行版 (/etc/os-release)" "rc=$rc out=$out"
 	fi
 
+	# shellcheck disable=SC2016
 	script='cmd=$(command -v lima-guestagent 2>/dev/null || echo /usr/local/bin/lima-guestagent); if [ ! -x "$cmd" ]; then echo missing; exit 1; fi; m=$(od -An -tx1 -j18 -N2 "$cmd" | tr -d " \n"); if cat /proc/[0-9]*/comm 2>/dev/null | grep -qx lima-guestagent; then proc=yes; else proc=no; fi; echo "path=$cmd machine=$m proc=$proc"'
 	if out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
@@ -378,6 +383,7 @@ run_guest() {
 		fail G-06 "首次启动后 SSH host key 已固定到 ssh.known_hosts" "known_hosts missing or empty: $known_file"
 	fi
 
+	# shellcheck disable=SC2016
 	script='line=$(grep " 9p " /proc/mounts | head -n 1); mp=$(printf "%s\n" "$line" | cut -d" " -f2); opt=$(printf "%s\n" "$line" | cut -d" " -f4); case ",$opt," in *,ro,*) ro=yes ;; *) ro=no ;; esac; marker=$(cat "$mp/lima-ci-marker" 2>/dev/null); echo "mp=$mp ro=$ro marker=$marker"'
 	if out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
@@ -416,6 +422,7 @@ run_guest() {
 		fail G-09 "guest 出站 HTTPS 访问" "rc=$rc out=$(printf '%s\n' "$out" | head -n 3 | tr '\n' ';')"
 	fi
 
+	# shellcheck disable=SC2016
 	script='rm -rf /tmp/ci-www /tmp/ci-www.log && mkdir -p /tmp/ci-www && echo lima-ci-port-forward-ok > /tmp/ci-www/index.html && command -v python3 >/dev/null 2>&1 || { echo python3-missing; exit 1; }; (nohup python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/ci-www >/tmp/ci-www.log 2>&1 </dev/null &) && i=0 && while [ "$i" -lt 15 ]; do if wget -q -O /tmp/ci-check.out --timeout=3 http://127.0.0.1:8080/ 2>/dev/null && grep -q lima-ci-port-forward-ok /tmp/ci-check.out; then echo "guest-ready=yes"; cat /tmp/ci-www.log 2>/dev/null; exit 0; fi; i=$((i + 1)); sleep 1; done; echo "guest-ready=no"; cat /tmp/ci-www.log 2>/dev/null; ps | grep "[p]ython3"; exit 1'
 	if guest_out=$(shell_cmd sh -c "$script" 2>&1); then
 		rc=0
@@ -499,6 +506,7 @@ run_guest() {
 	else
 		dir_gone=yes
 	fi
+	# shellcheck disable=SC2009
 	qemu_left=$(ps -axww -o args 2>/dev/null | grep '[q]emu-system' | head -n 1 || true)
 	if [ "$rc" -eq 0 ] && [ "$dir_gone" = yes ] && [ -z "$qemu_left" ]; then
 		pass G-13 "limactl delete --force 清理实例与 QEMU 进程" "rc=0 dir_gone=yes qemu_left=no"
@@ -521,4 +529,5 @@ guest)
 	;;
 esac
 
+cleanup
 exit "$STATUS"
