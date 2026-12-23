@@ -24,6 +24,8 @@ env:
   # 7.0.19 is the version shipped in the macos-15 runner image 20261207, which is known to work with BREW_CORE_COMMIT.
   BREW_VERSION: 7.0.19
 
+# Use the standard (free) macOS Intel label `macos-15-intel`; `macos-15-large` is a paid larger runner.
+
 permissions:
   contents: read
 
