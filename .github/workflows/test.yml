@@ -291,7 +291,7 @@ jobs:
 
   qemu:
     name: "Integration tests (QEMU, macOS host)"
-    runs-on: macos-15-large  # Intel
+    runs-on: macos-15-intel  # Intel (standard GitHub-hosted runner)
     timeout-minutes: 120
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -527,7 +527,7 @@ jobs:
       fail-fast: false
       matrix:
         runs-on:
-        - macos-15-large  # Intel; socket_vmnet
+        - macos-15-intel  # Intel (standard GitHub-hosted runner); socket_vmnet
         - ubuntu-24.04  # lima-privileged-net
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -616,7 +616,7 @@ jobs:
 
   upgrade:
     name: "Upgrade tests (QEMU, macOS host)"
-    runs-on: macos-15-large  # Intel
+    runs-on: macos-15-intel  # Intel (standard GitHub-hosted runner)
     timeout-minutes: 120
     strategy:
       matrix:
@@ -664,7 +664,7 @@ jobs:
 
   downgrade:
     name: "Downgrade tests (QEMU, macOS host)"
-    runs-on: macos-15-large  # Intel
+    runs-on: macos-15-intel  # Intel (standard GitHub-hosted runner)
     timeout-minutes: 120
     strategy:
       matrix:
@@ -710,7 +710,7 @@ jobs:
 
   vz:
     name: "Integration tests (vz)"
-    runs-on: macos-15-large  # Intel
+    runs-on: macos-15-intel  # Intel (standard GitHub-hosted runner)
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -777,7 +777,7 @@ jobs:
   # CI failures that only occurs with gomodjail shall not block merging PRs.
   gomodjail:
     name: "gomodjail, dynamic mode (experimental; failures shall not block merging PRs)"
-    runs-on: macos-15-large  # Intel
+    runs-on: macos-15-intel  # Intel (standard GitHub-hosted runner)
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
