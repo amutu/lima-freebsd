@@ -1,0 +1,6 @@
+PASS	H-01	gmake native 构建 limactl 与辅助程序	rc=0 elapsed=83s binary=/home/runner/work/lima-freebsd/lima-freebsd/_output/bin/limactl
+PASS	H-02	limactl --version 输出版本	limactl version 5c420b94c4f20b5edf1f40a3600a1e69c2a818b7
+PASS	H-03	limactl start --list-drivers 注册 qemu 驱动	rc=0 drivers=qemu,bhyve
+PASS	H-04	limactl info 报告 FreeBSD 主机与 qemu 驱动	hostOS=freebsd hostArch=x86_64 vmTypes=vmTypes bhyve qemu 
+PASS	H-05	模板 store 包含 alpine-3.24 与 freebsd	rc=0 templates=89
+PASS	H-06	go test ./... 单元测试	rc=0 elapsed=52s ok=60

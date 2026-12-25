@@ -1,0 +1,725 @@
+time="2026-12-25T07:33:31Z" level=warning msg="unable to determine host timezone, falling back to default value"
+{
+    "version": "5c420b94c4f20b5edf1f40a3600a1e69c2a818b7",
+    "templates": [
+        {
+            "name": "_default/mounts",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_default/mounts.yaml"
+        },
+        {
+            "name": "_images/almalinux-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/almalinux-10.yaml"
+        },
+        {
+            "name": "_images/almalinux-8",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/almalinux-8.yaml"
+        },
+        {
+            "name": "_images/almalinux-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/almalinux-9.yaml"
+        },
+        {
+            "name": "_images/almalinux-kitten-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/almalinux-kitten-10.yaml"
+        },
+        {
+            "name": "_images/alpine-3.21",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/alpine-3.21.yaml"
+        },
+        {
+            "name": "_images/alpine-3.22",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/alpine-3.22.yaml"
+        },
+        {
+            "name": "_images/alpine-3.23",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/alpine-3.23.yaml"
+        },
+        {
+            "name": "_images/alpine-3.24",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/alpine-3.24.yaml"
+        },
+        {
+            "name": "_images/alpine-3.25",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/alpine-3.25.yaml"
+        },
+        {
+            "name": "_images/alpine-iso",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/alpine-iso.yaml"
+        },
+        {
+            "name": "_images/amazonlinux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/amazonlinux.yaml"
+        },
+        {
+            "name": "_images/amazonlinux-2027",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/amazonlinux-2027.yaml"
+        },
+        {
+            "name": "_images/archlinux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/archlinux.yaml"
+        },
+        {
+            "name": "_images/centos-stream-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/centos-stream-10.yaml"
+        },
+        {
+            "name": "_images/centos-stream-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/centos-stream-9.yaml"
+        },
+        {
+            "name": "_images/debian-11",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/debian-11.yaml"
+        },
+        {
+            "name": "_images/debian-12",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/debian-12.yaml"
+        },
+        {
+            "name": "_images/debian-13",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/debian-13.yaml"
+        },
+        {
+            "name": "_images/fedora",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/fedora.yaml"
+        },
+        {
+            "name": "_images/fedora-41",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/fedora-41.yaml"
+        },
+        {
+            "name": "_images/fedora-42",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/fedora-42.yaml"
+        },
+        {
+            "name": "_images/fedora-43",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/fedora-43.yaml"
+        },
+        {
+            "name": "_images/fedora-44",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/fedora-44.yaml"
+        },
+        {
+            "name": "_images/fedora-45",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/fedora-45.yaml"
+        },
+        {
+            "name": "_images/freebsd",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/freebsd.yaml"
+        },
+        {
+            "name": "_images/freebsd-15",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/freebsd-15.yaml"
+        },
+        {
+            "name": "_images/macos",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/macos.yaml"
+        },
+        {
+            "name": "_images/macos-15",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/macos-15.yaml"
+        },
+        {
+            "name": "_images/macos-26",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/macos-26.yaml"
+        },
+        {
+            "name": "_images/macos-27",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/macos-27.yaml"
+        },
+        {
+            "name": "_images/opensuse-leap",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/opensuse-leap.yaml"
+        },
+        {
+            "name": "_images/opensuse-leap-15",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/opensuse-leap-15.yaml"
+        },
+        {
+            "name": "_images/opensuse-leap-16",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/opensuse-leap-16.yaml"
+        },
+        {
+            "name": "_images/oraclelinux-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/oraclelinux-10.yaml"
+        },
+        {
+            "name": "_images/oraclelinux-8",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/oraclelinux-8.yaml"
+        },
+        {
+            "name": "_images/oraclelinux-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/oraclelinux-9.yaml"
+        },
+        {
+            "name": "_images/rocky-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/rocky-10.yaml"
+        },
+        {
+            "name": "_images/rocky-8",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/rocky-8.yaml"
+        },
+        {
+            "name": "_images/rocky-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/rocky-9.yaml"
+        },
+        {
+            "name": "_images/ubuntu",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu.yaml"
+        },
+        {
+            "name": "_images/ubuntu-20.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-20.04.yaml"
+        },
+        {
+            "name": "_images/ubuntu-22.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-22.04.yaml"
+        },
+        {
+            "name": "_images/ubuntu-24.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-24.04.yaml"
+        },
+        {
+            "name": "_images/ubuntu-24.10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-24.10.yaml"
+        },
+        {
+            "name": "_images/ubuntu-25.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-25.04.yaml"
+        },
+        {
+            "name": "_images/ubuntu-25.10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-25.10.yaml"
+        },
+        {
+            "name": "_images/ubuntu-26.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-26.04.yaml"
+        },
+        {
+            "name": "_images/ubuntu-26.10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-26.10.yaml"
+        },
+        {
+            "name": "_images/ubuntu-lts",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/_images/ubuntu-lts.yaml"
+        },
+        {
+            "name": "almalinux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/almalinux.yaml"
+        },
+        {
+            "name": "almalinux-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/almalinux-10.yaml"
+        },
+        {
+            "name": "almalinux-8",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/almalinux-8.yaml"
+        },
+        {
+            "name": "almalinux-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/almalinux-9.yaml"
+        },
+        {
+            "name": "alpine",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine.yaml"
+        },
+        {
+            "name": "alpine-3.21",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine-3.21.yaml"
+        },
+        {
+            "name": "alpine-3.22",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine-3.22.yaml"
+        },
+        {
+            "name": "alpine-3.23",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine-3.23.yaml"
+        },
+        {
+            "name": "alpine-3.24",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine-3.24.yaml"
+        },
+        {
+            "name": "alpine-3.25",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine-3.25.yaml"
+        },
+        {
+            "name": "alpine-iso",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/alpine-iso.yaml"
+        },
+        {
+            "name": "amazonlinux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/amazonlinux.yaml"
+        },
+        {
+            "name": "amazonlinux-2027",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/amazonlinux-2027.yaml"
+        },
+        {
+            "name": "apptainer",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/apptainer.yaml"
+        },
+        {
+            "name": "apptainer-rootful",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/apptainer-rootful.yaml"
+        },
+        {
+            "name": "archlinux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/archlinux.yaml"
+        },
+        {
+            "name": "buildkit",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/buildkit.yaml"
+        },
+        {
+            "name": "centos-stream",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/centos-stream.yaml"
+        },
+        {
+            "name": "centos-stream-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/centos-stream-10.yaml"
+        },
+        {
+            "name": "centos-stream-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/centos-stream-9.yaml"
+        },
+        {
+            "name": "debian",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/debian.yaml"
+        },
+        {
+            "name": "debian-11",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/debian-11.yaml"
+        },
+        {
+            "name": "debian-12",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/debian-12.yaml"
+        },
+        {
+            "name": "debian-13",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/debian-13.yaml"
+        },
+        {
+            "name": "default",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/default.yaml"
+        },
+        {
+            "name": "docker",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/docker.yaml"
+        },
+        {
+            "name": "docker-rootful",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/docker-rootful.yaml"
+        },
+        {
+            "name": "experimental/almalinux-kitten",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/almalinux-kitten.yaml"
+        },
+        {
+            "name": "experimental/almalinux-kitten-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/almalinux-kitten-10.yaml"
+        },
+        {
+            "name": "experimental/alsa",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/alsa.yaml"
+        },
+        {
+            "name": "experimental/debian-sid",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/debian-sid.yaml"
+        },
+        {
+            "name": "experimental/fedora-rawhide",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/fedora-rawhide.yaml"
+        },
+        {
+            "name": "experimental/freebsd-16",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/freebsd-16.yaml"
+        },
+        {
+            "name": "experimental/freebsd-current",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/freebsd-current.yaml"
+        },
+        {
+            "name": "experimental/gentoo",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/gentoo.yaml"
+        },
+        {
+            "name": "experimental/hcs",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/hcs.yaml"
+        },
+        {
+            "name": "experimental/opensuse-tumbleweed",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/opensuse-tumbleweed.yaml"
+        },
+        {
+            "name": "experimental/rke2",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/rke2.yaml"
+        },
+        {
+            "name": "experimental/u7s",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/u7s.yaml"
+        },
+        {
+            "name": "experimental/ubuntu-27.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/ubuntu-27.04.yaml"
+        },
+        {
+            "name": "experimental/ubuntu-next",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/ubuntu-next.yaml"
+        },
+        {
+            "name": "experimental/vnc",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/vnc.yaml"
+        },
+        {
+            "name": "experimental/wsl2",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/experimental/wsl2.yaml"
+        },
+        {
+            "name": "faasd",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/faasd.yaml"
+        },
+        {
+            "name": "fedora",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/fedora.yaml"
+        },
+        {
+            "name": "fedora-41",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/fedora-41.yaml"
+        },
+        {
+            "name": "fedora-42",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/fedora-42.yaml"
+        },
+        {
+            "name": "fedora-43",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/fedora-43.yaml"
+        },
+        {
+            "name": "fedora-44",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/fedora-44.yaml"
+        },
+        {
+            "name": "fedora-45",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/fedora-45.yaml"
+        },
+        {
+            "name": "freebsd",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/freebsd.yaml"
+        },
+        {
+            "name": "freebsd-15",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/freebsd-15.yaml"
+        },
+        {
+            "name": "homebrew-linux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/homebrew-linux.yaml"
+        },
+        {
+            "name": "homebrew-macos",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/homebrew-macos.yaml"
+        },
+        {
+            "name": "k0s",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/k0s.yaml"
+        },
+        {
+            "name": "k3s",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/k3s.yaml"
+        },
+        {
+            "name": "k8s",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/k8s.yaml"
+        },
+        {
+            "name": "linuxbrew",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/linuxbrew.yaml"
+        },
+        {
+            "name": "macos",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/macos.yaml"
+        },
+        {
+            "name": "macos-15",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/macos-15.yaml"
+        },
+        {
+            "name": "macos-26",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/macos-26.yaml"
+        },
+        {
+            "name": "macos-27",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/macos-27.yaml"
+        },
+        {
+            "name": "opensuse",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/opensuse.yaml"
+        },
+        {
+            "name": "opensuse-leap",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/opensuse-leap.yaml"
+        },
+        {
+            "name": "opensuse-leap-15",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/opensuse-leap-15.yaml"
+        },
+        {
+            "name": "opensuse-leap-16",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/opensuse-leap-16.yaml"
+        },
+        {
+            "name": "oraclelinux",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/oraclelinux.yaml"
+        },
+        {
+            "name": "oraclelinux-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/oraclelinux-10.yaml"
+        },
+        {
+            "name": "oraclelinux-8",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/oraclelinux-8.yaml"
+        },
+        {
+            "name": "oraclelinux-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/oraclelinux-9.yaml"
+        },
+        {
+            "name": "podman",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/podman.yaml"
+        },
+        {
+            "name": "podman-rootful",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/podman-rootful.yaml"
+        },
+        {
+            "name": "rocky",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/rocky.yaml"
+        },
+        {
+            "name": "rocky-10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/rocky-10.yaml"
+        },
+        {
+            "name": "rocky-8",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/rocky-8.yaml"
+        },
+        {
+            "name": "rocky-9",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/rocky-9.yaml"
+        },
+        {
+            "name": "ubuntu",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu.yaml"
+        },
+        {
+            "name": "ubuntu-20.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-20.04.yaml"
+        },
+        {
+            "name": "ubuntu-22.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-22.04.yaml"
+        },
+        {
+            "name": "ubuntu-24.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-24.04.yaml"
+        },
+        {
+            "name": "ubuntu-24.10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-24.10.yaml"
+        },
+        {
+            "name": "ubuntu-25.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-25.04.yaml"
+        },
+        {
+            "name": "ubuntu-25.10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-25.10.yaml"
+        },
+        {
+            "name": "ubuntu-26.04",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-26.04.yaml"
+        },
+        {
+            "name": "ubuntu-26.10",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-26.10.yaml"
+        },
+        {
+            "name": "ubuntu-lts",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/ubuntu-lts.yaml"
+        },
+        {
+            "name": "windows",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/windows.yaml"
+        },
+        {
+            "name": "windows-11",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/windows-11.yaml"
+        },
+        {
+            "name": "windows-2025",
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/templates/windows-2025.yaml"
+        }
+    ],
+    "defaultTemplate": {
+        "base": [
+            {
+                "url": "template:_images/ubuntu"
+            },
+            {
+                "url": "template:_default/mounts"
+            }
+        ],
+        "minimumLimaVersion": "2.0.0",
+        "vmOpts": {
+            "qemu": {
+                "cpuType": null,
+                "minimumVersion": null
+            },
+            "vz": {
+                "diskImageFormat": null,
+                "rosetta": {
+                    "binfmt": null,
+                    "enabled": null
+                }
+            }
+        },
+        "os": "Linux",
+        "arch": "x86_64",
+        "cpus": 4,
+        "memory": "3.978GiB",
+        "disk": "100GiB",
+        "mountInotify": false,
+        "ssh": {
+            "localPort": 0,
+            "loadDotSSHPubKeys": false,
+            "forwardAgent": false,
+            "forwardX11": false,
+            "forwardX11Trusted": false
+        },
+        "firmware": {
+            "legacyBIOS": false
+        },
+        "audio": {
+            "device": "",
+            "interface": "",
+            "microphone": false
+        },
+        "video": {
+            "display": "none",
+            "vnc": {}
+        },
+        "upgradePackages": false,
+        "containerd": {
+            "system": false,
+            "user": true,
+            "archives": [
+                {
+                    "location": "https://github.com/containerd/nerdctl/releases/download/v2.4.5/nerdctl-full-2.4.5-linux-amd64.tar.gz",
+                    "arch": "x86_64",
+                    "digest": "sha256:b1469806059d46646877fe02981a943d41a35c99cf87d1fc18966ac893bcf9b1"
+                },
+                {
+                    "location": "https://github.com/containerd/nerdctl/releases/download/v2.4.5/nerdctl-full-2.4.5-linux-arm64.tar.gz",
+                    "arch": "aarch64",
+                    "digest": "sha256:e2636e401c24b35f5bd918bc233c5a018717c2531f72e4b323f8fe79ffae715e"
+                }
+            ]
+        },
+        "guestInstallPrefix": "/usr/local",
+        "networkOpts": {
+            "hostLoopback": true
+        },
+        "hostResolver": {
+            "ipv6": false
+        },
+        "propagateProxyEnv": true,
+        "caCerts": {
+            "removeDefaults": false
+        },
+        "rosetta": {},
+        "plain": false,
+        "timezone": "",
+        "nestedVirtualization": false,
+        "user": {
+            "name": "ci",
+            "comment": "User &",
+            "home": "/home/ci.guest",
+            "shell": "/bin/bash",
+            "uid": 1001,
+            "passwordlessSudo": true
+        },
+        "tpm": false
+    },
+    "limaHome": "/home/ci/.lima",
+    "vmTypes": [
+        "bhyve",
+        "qemu"
+    ],
+    "vmTypesEx": {
+        "bhyve": {
+            "location": "internal"
+        },
+        "qemu": {
+            "location": "internal"
+        }
+    },
+    "guestAgents": {
+        "FreeBSD-x86_64": {
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/lima-guestagent.FreeBSD-x86_64.gz"
+        },
+        "x86_64": {
+            "location": "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima/lima-guestagent.Linux-x86_64.gz"
+        }
+    },
+    "shellEnvBlock": [
+        "BASH*",
+        "DISPLAY",
+        "DYLD_*",
+        "EUID",
+        "FPATH",
+        "GID",
+        "GROUP",
+        "HOME",
+        "HOSTNAME",
+        "LD_*",
+        "LOGNAME",
+        "OLDPWD",
+        "PATH",
+        "PWD",
+        "SHELL",
+        "SHLVL",
+        "SSH_*",
+        "TERM",
+        "TERMINFO",
+        "TMPDIR",
+        "UID",
+        "USER",
+        "XAUTHORITY",
+        "XDG_*",
+        "ZDOTDIR",
+        "ZSH*",
+        "_*"
+    ],
+    "hostOS": "freebsd",
+    "hostArch": "x86_64",
+    "identityFile": "/home/ci/.lima/_config/user",
+    "plugins": [
+        {
+            "name": "mcp",
+            "path": "/home/runner/work/lima-freebsd/lima-freebsd/_output/libexec/lima/limactl-mcp"
+        },
+        {
+            "name": "menu",
+            "path": "/home/runner/work/lima-freebsd/lima-freebsd/_output/libexec/lima/limactl-menu"
+        },
+        {
+            "name": "url-fedora-rawhide",
+            "path": "/home/runner/work/lima-freebsd/lima-freebsd/_output/libexec/lima/limactl-url-fedora-rawhide"
+        }
+    ],
+    "libexecPaths": [
+        "/home/runner/work/lima-freebsd/lima-freebsd/_output/libexec/lima"
+    ],
+    "sharePaths": [
+        "/home/runner/work/lima-freebsd/lima-freebsd/_output/share/lima"
+    ]
+}

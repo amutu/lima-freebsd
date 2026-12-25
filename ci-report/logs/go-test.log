@@ -1,0 +1,104 @@
+go: downloading gotest.tools/v3 v3.5.2
+go: downloading github.com/foxcpp/go-mockdns v1.3.0
+?   	github.com/lima-vm/lima/v2/cmd/lima-driver-qemu	[no test files]
+?   	github.com/lima-vm/lima/v2/cmd/lima-guestagent	[no test files]
+ok  	github.com/lima-vm/lima/v2/cmd/limactl	0.952s
+ok  	github.com/lima-vm/lima/v2/cmd/limactl/editflags	0.148s
+ok  	github.com/lima-vm/lima/v2/cmd/limactl-mcp	0.014s
+ok  	github.com/lima-vm/lima/v2/cmd/limactl-menu	0.159s
+?   	github.com/lima-vm/lima/v2/cmd/yq	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/acceptloop	0.019s
+ok  	github.com/lima-vm/lima/v2/pkg/apfs	0.029s
+ok  	github.com/lima-vm/lima/v2/pkg/autostart	0.012s
+ok  	github.com/lima-vm/lima/v2/pkg/autostart/launchd	0.013s
+ok  	github.com/lima-vm/lima/v2/pkg/autostart/systemd	0.007s
+?   	github.com/lima-vm/lima/v2/pkg/bicopy	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/blockdevice	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/cacheutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/cidata	0.066s
+?   	github.com/lima-vm/lima/v2/pkg/cidata/cloudinittypes	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/copytool	0.070s
+?   	github.com/lima-vm/lima/v2/pkg/debugutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/downloader	1.211s
+?   	github.com/lima-vm/lima/v2/pkg/driver	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/driver/bhyve	0.042s
+?   	github.com/lima-vm/lima/v2/pkg/driver/external	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/driver/external/client	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/driver/external/server	0.022s
+ok  	github.com/lima-vm/lima/v2/pkg/driver/qemu	0.046s
+?   	github.com/lima-vm/lima/v2/pkg/driver/qemu/entitlementutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/driver/wsl2	0.009s
+ok  	github.com/lima-vm/lima/v2/pkg/driverutil	0.078s
+?   	github.com/lima-vm/lima/v2/pkg/editutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/editutil/editorcmd	0.011s
+ok  	github.com/lima-vm/lima/v2/pkg/envutil	0.009s
+?   	github.com/lima-vm/lima/v2/pkg/executil	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/fileutils	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/freeport	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/fsutil	0.009s
+?   	github.com/lima-vm/lima/v2/pkg/gendoc	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/guestagent	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/guestagent/api	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/guestagent/api/client	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/guestagent/api/server	0.014s
+ok  	github.com/lima-vm/lima/v2/pkg/guestagent/kubernetesservice	0.008s
+?   	github.com/lima-vm/lima/v2/pkg/guestagent/sockets	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/guestagent/ticker	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/guestagent/timesync	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/hostagent	0.483s
+?   	github.com/lima-vm/lima/v2/pkg/hostagent/api	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/hostagent/api/client	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/hostagent/api/server	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/hostagent/dns	0.048s
+ok  	github.com/lima-vm/lima/v2/pkg/hostagent/events	0.216s
+?   	github.com/lima-vm/lima/v2/pkg/httpclientutil	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/httputil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/identifiers	0.006s
+?   	github.com/lima-vm/lima/v2/pkg/imgutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/imgutil/nativeimgutil	6.987s
+?   	github.com/lima-vm/lima/v2/pkg/imgutil/nativeimgutil/asifutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/imgutil/proxyimgutil	0.016s
+ok  	github.com/lima-vm/lima/v2/pkg/instance	0.014s
+ok  	github.com/lima-vm/lima/v2/pkg/instance/hostname	0.006s
+ok  	github.com/lima-vm/lima/v2/pkg/ioutilx	0.011s
+ok  	github.com/lima-vm/lima/v2/pkg/iso9660util	0.007s
+ok  	github.com/lima-vm/lima/v2/pkg/jsonschemautil	0.010s
+?   	github.com/lima-vm/lima/v2/pkg/limactlutil	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/limainfo	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/limatmpl	1.285s
+?   	github.com/lima-vm/lima/v2/pkg/limatype	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/limatype/dirnames	0.011s
+?   	github.com/lima-vm/lima/v2/pkg/limatype/filenames	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/limayaml	0.361s
+ok  	github.com/lima-vm/lima/v2/pkg/localpathutil	0.013s
+ok  	github.com/lima-vm/lima/v2/pkg/lockutil	0.010s
+ok  	github.com/lima-vm/lima/v2/pkg/logrusutil	0.007s
+?   	github.com/lima-vm/lima/v2/pkg/mcp/msi	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/mcp/toolset	0.254s
+ok  	github.com/lima-vm/lima/v2/pkg/must	0.008s
+ok  	github.com/lima-vm/lima/v2/pkg/networks	0.021s
+?   	github.com/lima-vm/lima/v2/pkg/networks/reconcile	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/networks/usernet	0.026s
+ok  	github.com/lima-vm/lima/v2/pkg/networks/usernet/dnshosts	0.010s
+ok  	github.com/lima-vm/lima/v2/pkg/osutil	0.010s
+ok  	github.com/lima-vm/lima/v2/pkg/plist	0.006s
+ok  	github.com/lima-vm/lima/v2/pkg/plugins	0.014s
+ok  	github.com/lima-vm/lima/v2/pkg/portfwd	0.659s
+ok  	github.com/lima-vm/lima/v2/pkg/portfwdserver	0.024s
+?   	github.com/lima-vm/lima/v2/pkg/progressbar	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/qemuimgutil	0.007s
+ok  	github.com/lima-vm/lima/v2/pkg/reflectutil	0.005s
+ok  	github.com/lima-vm/lima/v2/pkg/registry	0.011s
+?   	github.com/lima-vm/lima/v2/pkg/snapshot	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/sshutil	0.570s
+ok  	github.com/lima-vm/lima/v2/pkg/store	0.782s
+ok  	github.com/lima-vm/lima/v2/pkg/strutil	0.012s
+ok  	github.com/lima-vm/lima/v2/pkg/sudoers	0.015s
+?   	github.com/lima-vm/lima/v2/pkg/templatestore	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/textutil	0.010s
+?   	github.com/lima-vm/lima/v2/pkg/uiutil	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/usbip	23.241s
+?   	github.com/lima-vm/lima/v2/pkg/usrlocal	[no test files]
+?   	github.com/lima-vm/lima/v2/pkg/version	[no test files]
+ok  	github.com/lima-vm/lima/v2/pkg/version/versionutil	0.014s
+ok  	github.com/lima-vm/lima/v2/pkg/yqutil	0.012s

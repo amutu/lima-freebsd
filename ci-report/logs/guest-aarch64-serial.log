@@ -1,0 +1,200 @@
+[    0.509292] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.555714] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.579375] ACPI: Interpreter enabled
+[    0.579488] ACPI: Using GIC for interrupt routing
+[    0.580466] ACPI: MCFG table detected, 1 entries
+[    0.679192] ACPI: CPU0 has been hot-added
+[    0.681139] ACPI: CPU1 has been hot-added
+[    0.681888] ACPI: CPU2 has been hot-added
+[    0.682904] ACPI: CPU3 has been hot-added
+[    0.702985] ARMH0011:00: ttyAMA0 at MMIO 0x9000000 (irq = 12, base_baud = 0) is a SBSA
+[    0.706867] printk: console [ttyAMA0] enabled
+[    0.763678] ACPI: PCI: Interrupt link L000 configured for IRQ 35
+[    0.764399] ACPI: PCI: Interrupt link L001 configured for IRQ 36
+[    0.764689] ACPI: PCI: Interrupt link L002 configured for IRQ 37
+[    0.765041] ACPI: PCI: Interrupt link L003 configured for IRQ 38
+[    0.765876] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.769587] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    0.783345] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    0.788800] acpi PNP0A08:00: _OSC: OS now controls [PCIeHotplug PME PCIeCapability]
+[    0.796968] acpi PNP0A08:00: ECAM area [mem 0x4010000000-0x401fffffff] reserved by PNP0C02:00
+[    0.797970] acpi PNP0A08:00: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.799828] ACPI: Remapped I/O 0x000000003eff0000 to [io  0x0000-0xffff window]
+[    0.807895] PCI host bridge to bus 0000:00
+[    0.809267] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff window]
+[    0.809654] pci_bus 0000:00: root bus resource [io  0x0000-0xffff window]
+[    0.809848] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff window]
+[    0.810199] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.812839] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.821706] pci 0000:00:01.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    0.822399] pci 0000:00:01.0: BAR 0 [mem 0x8000018000-0x800001bfff 64bit]
+[    0.823305] pci 0000:00:01.0: enabling Extended Tags
+[    0.826677] pci 0000:00:02.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    0.827774] pci 0000:00:02.0: BAR 0 [io  0x0000-0x007f]
+[    0.827989] pci 0000:00:02.0: BAR 1 [mem 0x10045000-0x10045fff]
+[    0.828126] pci 0000:00:02.0: BAR 4 [mem 0x8000000000-0x8000003fff 64bit pref]
+[    0.830884] pci 0000:00:03.0: [1af4:1004] type 00 class 0x010000 conventional PCI endpoint
+[    0.831906] pci 0000:00:03.0: BAR 0 [io  0x0100-0x013f]
+[    0.832118] pci 0000:00:03.0: BAR 1 [mem 0x10044000-0x10044fff]
+[    0.832357] pci 0000:00:03.0: BAR 4 [mem 0x8000004000-0x8000007fff 64bit pref]
+[    0.834749] pci 0000:00:04.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    0.834924] pci 0000:00:04.0: BAR 0 [io  0x0160-0x017f]
+[    0.834988] pci 0000:00:04.0: BAR 1 [mem 0x10043000-0x10043fff]
+[    0.835307] pci 0000:00:04.0: BAR 4 [mem 0x8000008000-0x800000bfff 64bit pref]
+[    0.835477] pci 0000:00:04.0: ROM [mem 0xfffc0000-0xffffffff pref]
+[    0.838160] pci 0000:00:05.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+[    0.838788] pci 0000:00:05.0: BAR 0 [io  0x0140-0x015f]
+[    0.838949] pci 0000:00:05.0: BAR 1 [mem 0x10042000-0x10042fff]
+[    0.839220] pci 0000:00:05.0: BAR 4 [mem 0x800000c000-0x800000ffff 64bit pref]
+[    0.842981] pci 0000:00:06.0: [1b36:0002] type 00 class 0x070002 conventional PCI endpoint
+[    0.843649] pci 0000:00:06.0: BAR 0 [io  0x0180-0x0187]
+[    0.845741] pci 0000:00:07.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+[    0.846355] pci 0000:00:07.0: BAR 0 [io  0x00c0-0x00ff]
+[    0.846467] pci 0000:00:07.0: BAR 1 [mem 0x10041000-0x10041fff]
+[    0.846535] pci 0000:00:07.0: BAR 4 [mem 0x8000010000-0x8000013fff 64bit pref]
+[    0.850335] pci 0000:00:08.0: [1af4:1009] type 00 class 0x000200 conventional PCI endpoint
+[    0.850533] pci 0000:00:08.0: BAR 0 [io  0x0080-0x00bf]
+[    0.850598] pci 0000:00:08.0: BAR 1 [mem 0x10040000-0x10040fff]
+[    0.850663] pci 0000:00:08.0: BAR 4 [mem 0x8000014000-0x8000017fff 64bit pref]
+[    0.855640] pci 0000:00:04.0: ROM [mem 0x10000000-0x1003ffff pref]: assigned
+[    0.856060] pci 0000:00:01.0: BAR 0 [mem 0x8000000000-0x8000003fff 64bit]: assigned
+[    0.856412] pci 0000:00:02.0: BAR 4 [mem 0x8000004000-0x8000007fff 64bit pref]: assigned
+[    0.856551] pci 0000:00:03.0: BAR 4 [mem 0x8000008000-0x800000bfff 64bit pref]: assigned
+[    0.856639] pci 0000:00:04.0: BAR 4 [mem 0x800000c000-0x800000ffff 64bit pref]: assigned
+[    0.856919] pci 0000:00:05.0: BAR 4 [mem 0x8000010000-0x8000013fff 64bit pref]: assigned
+[    0.857192] pci 0000:00:07.0: BAR 4 [mem 0x8000014000-0x8000017fff 64bit pref]: assigned
+[    0.857377] pci 0000:00:08.0: BAR 4 [mem 0x8000018000-0x800001bfff 64bit pref]: assigned
+[    0.857561] pci 0000:00:02.0: BAR 1 [mem 0x10040000-0x10040fff]: assigned
+[    0.857717] pci 0000:00:03.0: BAR 1 [mem 0x10041000-0x10041fff]: assigned
+[    0.857853] pci 0000:00:04.0: BAR 1 [mem 0x10042000-0x10042fff]: assigned
+[    0.858248] pci 0000:00:05.0: BAR 1 [mem 0x10043000-0x10043fff]: assigned
+[    0.858516] pci 0000:00:07.0: BAR 1 [mem 0x10044000-0x10044fff]: assigned
+[    0.858652] pci 0000:00:08.0: BAR 1 [mem 0x10045000-0x10045fff]: assigned
+[    0.859033] pci 0000:00:02.0: BAR 0 [io  0x1000-0x107f]: assigned
+[    0.860018] pci 0000:00:03.0: BAR 0 [io  0x1080-0x10bf]: assigned
+[    0.860538] pci 0000:00:07.0: BAR 0 [io  0x10c0-0x10ff]: assigned
+[    0.861503] pci 0000:00:08.0: BAR 0 [io  0x1100-0x113f]: assigned
+[    0.861687] pci 0000:00:04.0: BAR 0 [io  0x1140-0x115f]: assigned
+[    0.861815] pci 0000:00:05.0: BAR 0 [io  0x1160-0x117f]: assigned
+[    0.862239] pci 0000:00:06.0: BAR 0 [io  0x1180-0x1187]: assigned
+[    0.863575] pci_bus 0000:00: resource 4 [mem 0x10000000-0x3efeffff window]
+[    0.863778] pci_bus 0000:00: resource 5 [io  0x0000-0xffff window]
+[    0.864205] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff window]
+[    0.877896] iommu: Default domain type: Translated
+[    0.878092] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.893043] efivars: Registered efivars operations
+[    0.914804] clocksource: Switched to clocksource arch_sys_counter
+[    0.925107] VFS: Disk quotas dquot_6.6.0
+[    0.925719] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.933661] pnp: PnP ACPI init
+[    0.939669] system 00:00: [mem 0x4010000000-0x401fffffff window] could not be reserved
+[    0.940874] pnp: PnP ACPI: found 1 devices
+[    0.999715] NET: Registered PF_INET protocol family
+[    1.002080] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    1.098922] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    1.099453] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.099722] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.100639] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    1.101575] TCP: Hash tables configured (established 32768 bind 32768)
+[    1.104913] MPTCP token hash table entries: 4096 (order: 5, 98304 bytes, linear)
+[    1.105787] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.106477] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.109176] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.110359] NET: Registered PF_XDP protocol family
+[    1.111489] pci 0000:00:01.0: enabling device (0000 -> 0002)
+[    1.114619] PCI: CLS 0 bytes, default 64
+[    1.123583] kvm [1]: HYP mode not available
+[    1.124172] Unpacking initramfs...
+[    1.137928] Initialise system trusted keyrings
+[    1.145524] workingset: timestamp_bits=44 max_order=20 bucket_order=0
+[    1.326588] Key type asymmetric registered
+[    1.326907] Asymmetric key parser 'x509' registered
+[    1.327913] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 248)
+[    1.331201] io scheduler mq-deadline registered
+[    1.331938] io scheduler kyber registered
+[    1.333087] io scheduler bfq registered
+[    1.387491] ACPI: \_SB_.L002: Enabled at IRQ 37
+[    1.388558] virtio-pci 0000:00:02.0: enabling device (0005 -> 0007)
+[    1.402103] ACPI: \_SB_.L003: Enabled at IRQ 38
+[    1.402571] virtio-pci 0000:00:03.0: enabling device (0005 -> 0007)
+[    1.413781] ACPI: \_SB_.L000: Enabled at IRQ 35
+[    1.414090] virtio-pci 0000:00:04.0: enabling device (0000 -> 0003)
+[    1.426520] ACPI: \_SB_.L001: Enabled at IRQ 36
+[    1.426769] virtio-pci 0000:00:05.0: enabling device (0005 -> 0007)
+[    1.436041] virtio-pci 0000:00:07.0: enabling device (0005 -> 0007)
+[    1.444740] virtio-pci 0000:00:08.0: enabling device (0000 -> 0003)
+[    1.452764] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.480600] serial 0000:00:06.0: enabling device (0000 -> 0001)
+[    1.494540] printk: legacy console [ttyS0] disabled
+[    1.502743] 0000:00:06.0: ttyS0 at I/O 0x1180 (irq = 47, base_baud = 115200) is a 16550A
+[    1.506041] printk: legacy console [ttyS0] enabled
+[    1.710710] hv_vmbus: registering driver hyperv_keyboard
+[    1.720265] rtc-efi rtc-efi.0: registered as rtc0
+[    1.722905] rtc-efi rtc-efi.0: setting system clock to 2026-12-25T07:44:33 UTC (1798184673)
+[    1.732459] NET: Registered PF_INET6 protocol family
+[    1.751933] Segment Routing with IPv6
+[    1.753551] In-situ OAM (IOAM) with IPv6
+[    1.857938] registered taskstats version 1
+[    1.865960] Loading compiled-in X.509 certificates
+[    1.900525] Freeing initrd memory: 10944K
+[    2.202958] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: 87fa969a47f3e2a6aa35859eb932a17c95abcd82'
+[    2.258926] Demotion targets for Node 0: null
+[    2.262804] Key type .fscrypt registered
+[    2.263088] Key type fscrypt-provisioning registered
+[    2.313950] clk: Disabling unused clocks
+[    2.316679] PM: genpd: Disabling unused power domains
+[    2.722024] Freeing unused kernel memory: 2048K
+[    2.726683] Run /init as init process
+[    3.195022] Alpine Init 3.14.1-r0
+[    3.208455] Loading boot drivers...
+[    3.455731] SCSI subsystem initialized
+[    3.566418] ACPI: bus type USB registered
+[    3.568662] usbcore: registered new interface driver usbfs
+[    3.570004] usbcore: registered new interface driver hub
+[    3.572022] usbcore: registered new device driver usb
+[    3.620873] usbcore: registered new interface driver usb-storage
+[    3.883878] pps_core: LinuxPPS API ver. 1 registered
+[    3.885092] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    3.907020] PTP clock support registered
+[    4.099809] loop: module loaded
+[    4.339199] ACPI: bus type drm_connector registered
+[    4.563673] Loading boot drivers: ok.
+[    4.601871] Mounting root...
+[    5.746030] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    5.747459] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 1
+[    5.753344] xhci_hcd 0000:00:01.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    5.759184] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    5.759694] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 2
+[    5.760132] xhci_hcd 0000:00:01.0: Host supports USB 3.0 SuperSpeed
+[    5.769125] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[    5.769864] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    5.770522] usb usb1: Product: xHCI Host Controller
+[    5.770839] usb usb1: Manufacturer: Linux 6.18.60-0-virt xhci-hcd
+[    5.771269] usb usb1: SerialNumber: 0000:00:01.0
+[    5.781180] hub 1-0:1.0: USB hub found
+[    5.783948] hub 1-0:1.0: 4 ports detected
+[    5.795978] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    5.799804] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.18
+[    5.800155] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    5.801895] usb usb2: Product: xHCI Host Controller
+[    5.803398] usb usb2: Manufacturer: Linux 6.18.60-0-virt xhci-hcd
+[    5.803861] usb usb2: SerialNumber: 0000:00:01.0
+[    5.809718] hub 2-0:1.0: USB hub found
+[    5.810888] hub 2-0:1.0: 4 ports detected
+[    6.017989] virtio_scsi virtio1: 4/0/0 default/read/poll queues
+[    6.029224] scsi host0: Virtio SCSI HBA
+[    6.059264] scsi 0:0:0:0: CD-ROM            QEMU     QEMU CD-ROM      2.5+ PQ: 0 ANSI: 5
+[    6.534019] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    6.540157] virtio_blk virtio0: [vda] 209715200 512-byte logical blocks (107 GB/100 GiB)
+[    6.563589]  vda: vda1 vda2
+[    6.821306] sr 0:0:0:0: Power-on or device reset occurred
+[    6.827807] sr 0:0:0:0: [sr0] scsi3-mmc drive: 16x/50x cd/rw xa/form2 cdda tray
+[    6.831777] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    9.208102] block sr0: the capability attribute has been deprecated.
+[   10.908322] EXT4-fs (vda2): mounted filesystem ec76d758-8620-40e7-be9a-76be9ed33949 ro with ordered data mode. Quota mode: none.
+[   10.913624] Mounting root: ok.
+
+Welcome to Alpine Linux 3.24
+Kernel 6.18.60-0-virt on aarch64 (/dev/ttyAMA0)
+
+lima-ci-alpine-aarch64 login: 

@@ -1,0 +1,200 @@
+[    1.185235] pci 0000:00:04.0: BAR 1 [mem 0x80044000-0x80044fff]
+[    1.185326] pci 0000:00:04.0: BAR 4 [mem 0xc000008000-0xc00000bfff 64bit pref]
+[    1.186129] pci 0000:00:04.0: ROM [mem 0xfffc0000-0xffffffff pref]
+[    1.186847] pci 0000:00:05.0: [1af4:1005] type 00 class 0x00ff00 conventional PCI endpoint
+[    1.188133] pci 0000:00:05.0: BAR 0 [io  0x61a0-0x61bf]
+[    1.188240] pci 0000:00:05.0: BAR 1 [mem 0x80043000-0x80043fff]
+[    1.188360] pci 0000:00:05.0: BAR 4 [mem 0xc00000c000-0xc00000ffff 64bit pref]
+[    1.189544] pci 0000:00:06.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+[    1.190121] pci 0000:00:06.0: BAR 0 [io  0x6100-0x613f]
+[    1.190274] pci 0000:00:06.0: BAR 1 [mem 0x80042000-0x80042fff]
+[    1.190361] pci 0000:00:06.0: BAR 4 [mem 0xc000010000-0xc000013fff 64bit pref]
+[    1.192360] pci 0000:00:07.0: [1af4:1009] type 00 class 0x000200 conventional PCI endpoint
+[    1.194090] pci 0000:00:07.0: BAR 0 [io  0x60c0-0x60ff]
+[    1.194090] pci 0000:00:07.0: BAR 1 [mem 0x80041000-0x80041fff]
+[    1.194090] pci 0000:00:07.0: BAR 4 [mem 0xc000014000-0xc000017fff 64bit pref]
+[    1.195641] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    1.197376] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    1.197979] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    1.199090] pci 0000:00:1f.2: BAR 4 [io  0x6180-0x619f]
+[    1.199090] pci 0000:00:1f.2: BAR 5 [mem 0x80040000-0x80040fff]
+[    1.200230] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    1.200967] pci 0000:00:1f.3: BAR 4 [io  0x6080-0x60bf]
+[    1.205433] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    1.205894] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    1.206300] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    1.206590] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    1.206841] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    1.207243] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    1.207546] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    1.207798] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    1.208025] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    1.208159] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    1.208316] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    1.208459] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    1.209058] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    1.209058] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    1.209058] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    1.209058] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    1.213907] iommu: Default domain type: Translated
+[    1.214126] iommu: DMA domain TLB invalidation policy: lazy mode
+[    1.217508] SCSI subsystem initialized
+[    1.219263] pps_core: LinuxPPS API ver. 1 registered
+[    1.219343] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    1.219492] PTP clock support registered
+[    1.221612] efivars: Registered efivars operations
+[    1.231182] PCI: Using ACPI for IRQ routing
+[    1.236090] clocksource: Switched to clocksource tsc-early
+[    1.239219] VFS: Disk quotas dquot_6.6.0
+[    1.239416] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    1.241856] pnp: PnP ACPI init
+[    1.243835] ACPI: IRQ 4 override to edge(!), high(!)
+[    1.245378] system 00:03: [mem 0xe0000000-0xefffffff window] has been reserved
+[    1.247221] pnp: PnP ACPI: found 4 devices
+[    1.277731] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.278669] NET: Registered PF_INET protocol family
+[    1.280304] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    1.327177] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    1.327693] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.328149] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.329696] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    1.330192] TCP: Hash tables configured (established 32768 bind 32768)
+[    1.332407] MPTCP token hash table entries: 4096 (order: 5, 98304 bytes, linear)
+[    1.333012] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.333676] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.335574] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.336066] NET: Registered PF_XDP protocol family
+[    1.336462] pci 0000:00:04.0: ROM [mem 0xfffc0000-0xffffffff pref]: can't claim; no compatible bridge window
+[    1.337637] pci 0000:00:04.0: ROM [mem 0x80000000-0x8003ffff pref]: assigned
+[    1.338015] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.338169] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.338829] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.338939] pci_bus 0000:00: resource 7 [mem 0x80000000-0xdfffffff window]
+[    1.339070] pci_bus 0000:00: resource 8 [mem 0xf0000000-0xfebfffff window]
+[    1.339168] pci_bus 0000:00: resource 9 [mem 0xc000000000-0xc7ffffffff window]
+[    1.343963] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    1.350290] pci 0000:00:01.0: quirk_usb_early_handoff+0x0/0x760 took 10344 usecs
+[    1.350738] PCI: CLS 0 bytes, default 64
+[    1.351202] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+[    1.351294] software IO TLB: mapped [mem 0x000000006e000000-0x0000000072000000] (64MB)
+[    1.355173] Unpacking initramfs...
+[    1.357043] Initialise system trusted keyrings
+[    1.360631] workingset: timestamp_bits=40 max_order=20 bucket_order=0
+[    1.364066] Key type asymmetric registered
+[    1.364219] Asymmetric key parser 'x509' registered
+[    1.364757] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 247)
+[    1.365636] io scheduler mq-deadline registered
+[    1.365929] io scheduler kyber registered
+[    1.366176] io scheduler bfq registered
+[    1.375148] ERST DBG: ERST support is disabled.
+[    1.377749] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    1.381517] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    1.383408] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    1.391029] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.395133] 00:02: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.418326] VMware PVSCSI driver - version 1.0.7.0-k
+[    1.420279] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    1.424136] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    1.424273] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    1.424401] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    1.433146] scsi host0: ahci
+[    1.437194] scsi host1: ahci
+[    1.438762] scsi host2: ahci
+[    1.440359] scsi host3: ahci
+[    1.441924] scsi host4: ahci
+[    1.447029] scsi host5: ahci
+[    1.448062] ata1: SATA max UDMA/133 abar m4096@0x80040000 port 0x80040100 irq 26 lpm-pol 1
+[    1.448263] ata2: SATA max UDMA/133 abar m4096@0x80040000 port 0x80040180 irq 26 lpm-pol 1
+[    1.448362] ata3: SATA max UDMA/133 abar m4096@0x80040000 port 0x80040200 irq 26 lpm-pol 1
+[    1.448458] ata4: SATA max UDMA/133 abar m4096@0x80040000 port 0x80040280 irq 26 lpm-pol 1
+[    1.448579] ata5: SATA max UDMA/133 abar m4096@0x80040000 port 0x80040300 irq 26 lpm-pol 1
+[    1.448694] ata6: SATA max UDMA/133 abar m4096@0x80040000 port 0x80040380 irq 26 lpm-pol 1
+[    1.450485] hv_vmbus: registering driver hv_netvsc
+[    1.452459] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.456139] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.456564] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.457072] hv_vmbus: registering driver hyperv_keyboard
+[    1.458492] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    1.463471] rtc_cmos PNP0B00:00: registered as rtc0
+[    1.464574] rtc_cmos PNP0B00:00: setting system clock to 2026-12-25T07:38:30 UTC (1798184310)
+[    1.465518] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+[    1.465962] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram
+[    1.466525] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    1.469443] gre: GRE over IPv4 demultiplexer driver
+[    1.470270] NET: Registered PF_INET6 protocol family
+[    1.479764] Segment Routing with IPv6
+[    1.480014] In-situ OAM (IOAM) with IPv6
+[    1.481031] Key type dns_resolver registered
+[    1.482088] IPI shorthand broadcast: enabled
+[    1.503081] sched_clock: Marking stable (1455051036, 47641804)->(1521235269, -18542429)
+[    1.510028] registered taskstats version 1
+[    1.512729] Loading compiled-in X.509 certificates
+[    1.643925] Freeing initrd memory: 10668K
+[    1.746959] Loaded X.509 cert 'alpinelinux.org: Alpine Linux kernel key: d76a695f66ad9cd28f5c22a8508f36e91f521f7a'
+[    1.761600] Demotion targets for Node 0: null
+[    1.762876] Key type .fscrypt registered
+[    1.762957] Key type fscrypt-provisioning registered
+[    1.764293] ata4: SATA link down (SStatus 0 SControl 300)
+[    1.766172] ata3: SATA link down (SStatus 0 SControl 300)
+[    1.766485] ata5: SATA link down (SStatus 0 SControl 300)
+[    1.766822] ata1: SATA link down (SStatus 0 SControl 300)
+[    1.767037] ata2: SATA link down (SStatus 0 SControl 300)
+[    1.771676] ata6: SATA link down (SStatus 0 SControl 300)
+[    1.845908] Freeing unused kernel image (initmem) memory: 3008K
+[    1.846156] Write protecting the kernel read-only data: 26624k
+[    1.848939] Freeing unused kernel image (text/rodata gap) memory: 1664K
+[    1.849633] Freeing unused kernel image (rodata/data gap) memory: 304K
+[    1.850263] rodata_test: all tests were successful
+[    1.850642] Run /init as init process
+[    1.991663] Alpine Init 3.14.1-r0
+[    1.994532] Loading boot drivers...
+[    2.085937] ACPI: bus type USB registered
+[    2.086657] usbcore: registered new interface driver usbfs
+[    2.087281] usbcore: registered new interface driver hub
+[    2.087638] usbcore: registered new device driver usb
+[    2.101369] usbcore: registered new interface driver usb-storage
+[    2.396399] loop: module loaded
+[    2.402927] tsc: Refined TSC clocksource calibration: 2596.065 MHz
+[    2.403393] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x256bb6d9dec, max_idle_ns: 440795224220 ns
+[    2.406281] clocksource: Switched to clocksource tsc
+[    2.509999] ACPI: bus type drm_connector registered
+[    2.595828] Loading boot drivers: ok.
+[    2.608193] Mounting root...
+[    2.813225] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    2.813858] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 1
+[    2.816520] xhci_hcd 0000:00:01.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    2.818757] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    2.818854] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 2
+[    2.818993] xhci_hcd 0000:00:01.0: Host supports USB 3.0 SuperSpeed
+[    2.821981] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[    2.822101] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    2.822214] usb usb1: Product: xHCI Host Controller
+[    2.822282] usb usb1: Manufacturer: Linux 6.18.60-0-virt xhci-hcd
+[    2.822352] usb usb1: SerialNumber: 0000:00:01.0
+[    2.825831] hub 1-0:1.0: USB hub found
+[    2.826352] hub 1-0:1.0: 4 ports detected
+[    2.830043] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    2.830562] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.18
+[    2.830763] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    2.830868] usb usb2: Product: xHCI Host Controller
+[    2.830924] usb usb2: Manufacturer: Linux 6.18.60-0-virt xhci-hcd
+[    2.830989] usb usb2: SerialNumber: 0000:00:01.0
+[    2.831978] hub 2-0:1.0: USB hub found
+[    2.832269] hub 2-0:1.0: 4 ports detected
+[    2.900454] virtio_scsi virtio1: 4/0/0 default/read/poll queues
+[    2.903226] scsi host6: Virtio SCSI HBA
+[    2.911882] scsi 6:0:0:0: CD-ROM            QEMU     QEMU CD-ROM      2.5+ PQ: 0 ANSI: 5
+[    3.049340] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    3.052665] virtio_blk virtio0: [vda] 209715200 512-byte logical blocks (107 GB/100 GiB)
+[    3.061151]  vda: vda1 vda2 vda3
+[    3.126987] sr 6:0:0:0: Power-on or device reset occurred
+[    3.128800] sr 6:0:0:0: [sr0] scsi3-mmc drive: 16x/50x cd/rw xa/form2 cdda tray
+[    3.130260] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    3.660108] block sr0: the capability attribute has been deprecated.
+[    3.936102] EXT4-fs (vda3): mounted filesystem 98edac87-c7ee-4f6e-8fb9-6c635f3638e8 ro with ordered data mode. Quota mode: none.
+[    3.938455] Mounting root: ok.
+
+Welcome to Alpine Linux 3.24
+Kernel 6.18.60-0-virt on x86_64 (/dev/ttyS0)
+
+lima-ci-alpine-x86-64 login: 

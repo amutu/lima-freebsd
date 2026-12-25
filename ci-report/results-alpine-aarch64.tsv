@@ -1,0 +1,14 @@
+PASS	G-00	构建 limactl/guestagents/templates 并准备 QEMU	rc=0 elapsed=341s qemu=QEMU emulator version 11.1.4 firmware=/usr/local/share/qemu/edk2-aarch64-code.fd
+PASS	G-01	limactl start 创建并启动 QEMU Alpine aarch64 guest	rc=0 elapsed=301s
+PASS	G-02	实例状态、vmType=qemu 与 TCG 回退警告	status=Running vmType=qemu arch=aarch64 os=Linux accel-warning=yes
+PASS	G-03	guest 内核与架构 (uname -srm)	Linux 6.18.60-0-virt aarch64
+PASS	G-04	guest 发行版 (/etc/os-release)	alpine 3.24.4
+PASS	G-05	guestagent 二进制架构与进程	path=/usr/local/bin/lima-guestagent machine=b700 proc=yes
+PASS	G-06	首次启动后 SSH host key 已固定到 ssh.known_hosts	keytype=ssh-ed25519
+PASS	G-07	9p 只读挂载与宿主标记文件可见	mp=/tmp/lima-ci-home ro=yes marker=lima-ci-marker-aarch64-3116
+PASS	G-08	guest 网络地址与 DNS 解析	    inet 192.168.5.15/24 brd 192.168.5.255 scope global dynamic noprefixroute eth0 151.101.162.132   dl-cdn.alpinelinux.org  dl-cdn.alpinelinux.org
+PASS	G-09	guest 出站 HTTPS 访问	rc=0   HTTP/1.1 200 OK
+PASS	G-10	静态端口转发 host:18080 -> guest:8080	GET http://127.0.0.1:18080 -> lima-ci-port-forward-ok
+PASS	G-11	limactl stop 后再次 start 并保持可用	stop=23s status=Stopped restart=115s status=Running shell=ok
+PASS	G-12	重启后 SSH host key 保持不变	keytype=ssh-ed25519 unchanged=yes
+PASS	G-13	limactl delete --force 清理实例与 QEMU 进程	rc=0 dir_gone=yes qemu_left=no

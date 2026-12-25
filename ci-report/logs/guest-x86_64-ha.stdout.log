@@ -1,0 +1,17 @@
+{"time":"2026-12-25T07:38:17.119332363Z","status":{"sshLocalPort":17208}}
+{"time":"2026-12-25T07:38:17.119506928Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":1,"total":5,"description":"SSH connection","suffix":" (essential)"}}}
+{"time":"2026-12-25T07:39:05.484386319Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":1,"total":5,"description":"SSH connection","done":true}}}
+{"time":"2026-12-25T07:39:05.484415333Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":2,"total":5,"description":"User session to be ready for SSH","suffix":" (essential)"}}}
+{"time":"2026-12-25T07:39:05.713508064Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":2,"total":5,"description":"User session to be ready for SSH","done":true}}}
+{"time":"2026-12-25T07:39:05.713534374Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":3,"total":5,"description":"Persistent SSH ControlMaster","suffix":" (essential)"}}}
+{"time":"2026-12-25T07:39:05.935488782Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":3,"total":5,"description":"Persistent SSH ControlMaster","done":true}}}
+{"time":"2026-12-25T07:39:05.941623243Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":4,"total":5,"description":"Guest agent to be running"}}}
+{"time":"2026-12-25T07:39:06.110293253Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":4,"total":5,"description":"Guest agent to be running","done":true}}}
+{"time":"2026-12-25T07:39:06.110312312Z","status":{"sshLocalPort":17208,"requirementProgress":{"step":5,"total":5,"description":"Boot scripts to be finished"}}}
+{"time":"2026-12-25T07:39:06.130417754Z","status":{"sshLocalPort":17208,"portForward":{"type":"not-forwarding","protocol":"tcp","guestAddr":"0.0.0.0:22"}}}
+{"time":"2026-12-25T07:39:06.130512488Z","status":{"sshLocalPort":17208,"portForward":{"type":"not-forwarding","protocol":"tcp","guestAddr":"[::]:22"}}}
+{"time":"2026-12-25T07:39:06.130519859Z","status":{"sshLocalPort":17208,"portForward":{"type":"not-forwarding","protocol":"udp","guestAddr":"192.168.5.15:68"}}}
+{"time":"2026-12-25T07:39:06.13055977Z","status":{"sshLocalPort":17208,"portForward":{"type":"not-forwarding","protocol":"udp","guestAddr":"[fec0::9927:ae98:42:e183]:546"}}}
+{"time":"2026-12-25T07:39:06.130565479Z","status":{"sshLocalPort":17208,"portForward":{"type":"not-forwarding","protocol":"udp","guestAddr":"[fe80::5055:55ff:fe91:9877]:546"}}}
+{"time":"2026-12-25T07:39:06.177337121Z","status":{"sshLocalPort":17208,"portForward":{"type":"not-forwarding","protocol":"udp","guestAddr":"[fe80::5055:55ff:fe91:9877]:546"},"requirementProgress":{"step":5,"total":5,"description":"Boot scripts to be finished","done":true}}}
+{"time":"2026-12-25T07:39:06.177360687Z","status":{"running":true,"sshLocalPort":17208}}
